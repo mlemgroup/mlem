@@ -5550,6 +5550,9 @@
         }
       }
     },
+    "Delete Draft" : {
+
+    },
     "Delete posts and comments" : {
       "localizations" : {
         "es" : {
@@ -13896,6 +13899,9 @@
           }
         }
       }
+    },
+    "Save Draft" : {
+
     },
     "Save Settings" : {
       "localizations" : {

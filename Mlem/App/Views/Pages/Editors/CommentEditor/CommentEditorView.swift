@@ -97,7 +97,27 @@ struct CommentEditorView: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
-                            CloseButtonView(requiresConfirmation: !textIsEmpty)
+                            if let draft {
+                                Menu("Close", systemImage: "xmark") {
+                                    Button("Save Draft", icon: .general.import) {
+                                        Task {
+                                            await saveDraft()
+                                        }
+                                        dismiss()
+                                    }
+                                    Divider()
+                                    Button("Delete Draft", icon: .general.delete, role: .destructive) {
+                                        Task {
+                                            await deleteDraft(draft.draftId)
+                                        }
+                                        dismiss()
+                                    }
+                                }
+                            } else {
+                                CloseButtonView()
+                            }
+                            
+                            // CloseButtonView(requiresConfirmation: !textIsEmpty)
                         }
                         ToolbarItem(placement: .principal) {
                             if AccountsTracker.main.userAccounts.count > 1, commentToEdit == nil {
@@ -146,6 +166,9 @@ struct CommentEditorView: View {
             }
         }
         .onChange(of: account) {
+            Task {
+                await saveDraft()
+            }
             if let instance = account.api.myInstance {
                 slurRegex = instance.slurRegex()
                 checkSlurFilter(text: textView.text)
@@ -353,6 +376,7 @@ struct CommentEditorView: View {
                 
                 if draft.draftId != drafts.last?.draftId {
                     Divider()
+                        .padding(.bottom, Constants.main.standardSpacing)
                 }
             }
         }

@@ -29,19 +29,19 @@ struct CommentDraftRowView: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading) {
-            HStack(alignment: .top) {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading) {
                 authorAndTarget
-                Spacer()
-                delete
+                
+                Text(draft.text)
+                    .lineLimit(1)
+                
+                Text(touchedText)
+                    .font(.footnote)
+                    .foregroundStyle(.themedSecondary)
             }
-            
-            Text(draft.text)
-                .lineLimit(1)
-            
-            Text(touchedText)
-                .font(.footnote)
-                .foregroundStyle(.themedSecondary)
+            Spacer()
+            delete
         }
     }
     
