@@ -5,6 +5,8 @@
 //  Created by Sjmarf on 14/07/2024.
 //
 
+// swiftlint:disable file_length
+
 import ComponentViews
 import Haptics
 import LemmyMarkdownUI
@@ -60,9 +62,7 @@ struct CommentEditorView: View {
     @State var draft: CommentDraft?
     @State var availableDrafts: [CommentDraft]?
     @State var draftSaved: Date?
-    let dateTimeFormatter: RelativeDateTimeFormatter
-    var timer = Timer.publish(every: 3, on: .main, in: .common)
-        .autoconnect()
+    @State var task: Task<Void, Never>?
     
     init?(
         commentToEdit: Comment? = nil,
@@ -73,17 +73,32 @@ struct CommentEditorView: View {
         self._originalContext = .init(wrappedValue: context)
         self._resolvedContext = .init(wrappedValue: context)
         self.commentTreeTracker = commentTreeTracker
-        if let userAccount = (AppState.main.firstAccount as? UserAccount) {
+        let userAccount = (AppState.main.firstAccount as? UserAccount)
+        if let userAccount {
             self._account = .init(wrappedValue: userAccount)
         } else {
             return nil
         }
         self._slurRegex = .init(wrappedValue: AppState.main.firstApi.myInstance?.slurRegex())
+
         
-        self.dateTimeFormatter = RelativeDateTimeFormatter()
-        self.dateTimeFormatter.unitsStyle = .short
-        
-        textView.text = commentToEdit?.content.string ?? ""
+        if let commentToEdit {
+            textView.text = commentToEdit.content.string
+        } else {
+            // TODO: resolve logic
+            if let context,
+               let userAccount,
+               let lastDraft = DraftsTracker.liveValue.getMostRecentDraftForTargetAndAuthor(
+                target: context.actorId,
+                author: userAccount.actorId) {
+                self._draft = .init(wrappedValue: lastDraft)
+                self._language = .init(wrappedValue: lastDraft.language)
+                self._draftSaved = .init(wrappedValue: lastDraft.touched)
+                textView.text = lastDraft.text
+            } else {
+                textView.text = ""
+            }
+        }
     }
         
     var minTextEditorHeight: CGFloat {
@@ -107,6 +122,8 @@ struct CommentEditorView: View {
                                     }
                                     Divider()
                                     Button("Delete Draft", icon: .general.delete, role: .destructive) {
+                                        // TODO: prevent this from autosaving
+                                        timer.upstream.connect().cancel()
                                         Task {
                                             await deleteDraft(draft.draftId)
                                         }
@@ -116,8 +133,6 @@ struct CommentEditorView: View {
                             } else {
                                 CloseButtonView()
                             }
-                            
-                            // CloseButtonView(requiresConfirmation: !textIsEmpty)
                         }
                         ToolbarItem(placement: .principal) {
                             if AccountsTracker.main.userAccounts.count > 1, commentToEdit == nil {
@@ -187,11 +202,6 @@ struct CommentEditorView: View {
         .onAppear {
             loadAvailableDrafts()
         }
-        .onReceive(timer) { _ in
-            Task {
-                await saveDraft()
-            }
-        }
     }
     
     @ViewBuilder
@@ -210,6 +220,18 @@ struct CommentEditorView: View {
                                 textIsEmpty = $0.isEmpty
                             }
                             checkSlurFilter(text: $0)
+                            
+                            task?.cancel()
+                            task = Task {
+                                do {
+                                    try await Task.sleep(for: .seconds(1))
+                                } catch {
+                                    handleError(error)
+                                }
+                                guard !Task.isCancelled else { return }
+                                print("SAVING...")
+                                await saveDraft()
+                            }
                         },
                         prompt: "Start writing...",
                         textView: textView,
@@ -365,6 +387,9 @@ struct CommentEditorView: View {
             ForEach(drafts, id: \.draftId) { draft in
                 CommentDraftRowView(draft: draft, active: self.draft?.draftId == draft.draftId, inline: true) {
                     availableDrafts?.removeAll { $0.authorActorId == draft.authorActorId }
+                    if draft.draftId == self.draft?.draftId {
+                        self.draft = nil
+                    }
                 }
                 .contentShape(.rect)
                 .onTapGesture {
@@ -382,3 +407,5 @@ struct CommentEditorView: View {
         }
     }
 }
+
+// swiftlint:enable file_length

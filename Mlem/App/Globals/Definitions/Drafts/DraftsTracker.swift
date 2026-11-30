@@ -23,6 +23,12 @@ class DraftsTracker {
         commentsIndex.retrieveByTarget(target) ?? .init()
     }
     
+    public func getMostRecentDraftForTargetAndAuthor(target: ActorIdentifier, author: ActorIdentifier) -> CommentDraft? {
+        commentsIndex.retrieveByTarget(target)?
+            .sorted { $0.touched > $1.touched }
+            .first { $0.authorActorId == author }
+    }
+    
     public func saveCommentsIndex() async throws {
         try await persistenceRepository.saveCommentDraftsIndex(commentsIndex)
     }

@@ -86,6 +86,12 @@ extension CommentEditorView {
                 return
             }
             Task { @MainActor in
+                if let draft {
+                    Task {
+                        await deleteDraft(draft.draftId)
+                    }
+                }
+                
                 textView.resignFirstResponder()
                 textView.isEditable = false
                 hapticManager.play(haptic: .success, tier: .low)
@@ -132,7 +138,6 @@ extension CommentEditorView {
                     language: language,
                     text: textView.text)
             }
-            loadAvailableDrafts()
         } catch {
             handleError(error)
         }
@@ -141,6 +146,9 @@ extension CommentEditorView {
     func deleteDraft(_ draftId: UUID) async {
         do {
             try await draftsTracker.deleteCommentDraft(draftId)
+            if draftId == draft?.draftId {
+                draft = nil
+            }
             loadAvailableDrafts()
         } catch {
             handleError(error)
@@ -152,7 +160,8 @@ extension CommentEditorView {
         availableDrafts = draftsTracker
             .getAvailableCommentDraftsForTarget(originalContext.actorId)
             .filter { draft in
-                accountsTracker.userAccounts.contains { $0.actorId == draft.authorActorId }
+                accountsTracker.userAccounts.contains { $0.actorId == draft.authorActorId } &&
+                self.draft?.draftId != draft.draftId
             }
             .sorted { $0.touched > $1.touched }
         availableDrafts?.forEach { draft in
@@ -169,12 +178,19 @@ extension CommentEditorView {
     }
     
     func loadDraft(_ draft: CommentDraft) {
-        guard let authorAccount = accountsTracker.userAccounts.first(where: { $0.actorId == draft.authorActorId }) else {
-            assertionFailure()
+        guard let authorAccount = draft.author else {
+            assertionFailure("Tried to load unresolved draft")
             return
         }
         
+        Logger.dev.info("Loading \(draft.draftId)")
+        
+        if let currentDraft = self.draft {
+            availableDrafts?.prepend(currentDraft)
+        }
+        availableDrafts?.removeAll { $0.draftId == draft.draftId }
         self.draft = draft
+        
         account = authorAccount
         language = draft.language
         draftSaved = draft.touched
