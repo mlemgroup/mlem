@@ -79,12 +79,22 @@ struct HeadlinePostBodyView: View {
     
     @ViewBuilder
     var titleView: some View {
-        post.taggedTitle(communityContext: communityContext)
+        clippedTitleView
             .symbolVariant(.fill)
             .multilineTextAlignment(.leading)
             .foregroundStyle((post.read.value ?? false) && !isSelectedPost ? .themedSecondary : .themedPrimary)
             .font(.headline)
             .imageScale(.small)
             .fixedSize(horizontal: false, vertical: true)
+    }
+    
+    @ViewBuilder
+    var clippedTitleView: some View {
+        if requireConsistentHeight {
+            post.taggedTitle(communityContext: communityContext)
+                .lineLimit(3)
+        } else {
+            post.taggedTitle(communityContext: communityContext)
+        }
     }
 }
