@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftUIIntrospect
+import Theming
 import UIKit
 
 struct NavigationLayerView: View {
@@ -24,11 +25,14 @@ struct NavigationLayerView: View {
                     rootView()
                         .id(layer.root.updateCountHash)
                         .environment(\.isRootView, true)
+                        .fixedNavigationBarSafeArea()
                         .navigationDestination(for: NavigationFrame.self) {
                             NavigationFrameView(frame: $0)
                                 .environment(\.isRootView, false)
+                                .fixedNavigationBarSafeArea()
                         }
                 }
+                .modifier(OptionalPresentationBackgroundModifier(background: layer.root.page.presentationBackground))
             } else {
                 rootView()
                     .environment(\.isRootView, true)
@@ -83,5 +87,28 @@ struct NavigationLayerView: View {
         }
         
         return newStyle.colorScheme
+    }
+}
+
+private struct OptionalPresentationBackgroundModifier: ViewModifier {
+    let background: ThemedColor?
+    
+    func body(content: Content) -> some View {
+        if let background {
+            content.presentationBackground(background)
+        } else {
+            content
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func fixedNavigationBarSafeArea() -> some View {
+        if #available(iOS 27, *) {
+            toolbarMinimizationSafeAreaAdjustment(.disabled, for: .navigationBar)
+        } else {
+            self
+        }
     }
 }

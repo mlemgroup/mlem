@@ -7287,6 +7287,9 @@
         }
       }
     },
+    "Feeds open in the sidebar, and posts open in the detail view." : {
+
+    },
     "Files" : {
       "localizations" : {
         "es" : {
@@ -10456,6 +10459,9 @@
         }
       }
     },
+    "No Post Selected" : {
+
+    },
     "No reason given" : {
       "localizations" : {
         "es" : {
@@ -12332,6 +12338,9 @@
           }
         }
       }
+    },
+    "Quick Reports" : {
+
     },
     "Quote" : {
       "localizations" : {
@@ -14687,6 +14696,9 @@
         }
       }
     },
+    "Show Feed in Sidebar" : {
+
+    },
     "Show Full URL" : {
       "localizations" : {
         "es" : {
@@ -15814,6 +15826,9 @@
           }
         }
       }
+    },
+    "Tap a reason or rule below to auto-fill the report" : {
+
     },
     "Tap and hold items to add, remove, or rearrange them." : {
       "localizations" : {

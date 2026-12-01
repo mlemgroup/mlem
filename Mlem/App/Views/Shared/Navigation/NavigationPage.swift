@@ -9,6 +9,7 @@ import Actions
 import MlemBackend
 import MlemMiddleware
 import SwiftUI
+import Theming
 import UniformTypeIdentifiers
 
 enum NavigationPage {
@@ -77,6 +78,7 @@ enum NavigationPage {
     case selectText(_ string: String)
     case shareInstancePicker(_ sharable: any Sharable & ContentModel)
     case subscriptionList
+    case noPostSelected
     case createComment(_ context: CommentEditorView.Context, commentTreeTracker: CommentTreeTracker? = nil)
     case editComment(_ comment: Comment, context: CommentEditorView.Context?)
     case editCommunity(_ community: Community)
@@ -247,6 +249,15 @@ enum NavigationPage {
             false
         default:
             true
+        }
+    }
+    
+    var presentationBackground: ThemedColor? {
+        switch self {
+        case .communityPicker, .personPicker, .instancePicker, .signUp, .logIn(.pickInstance):
+            .themedGroupedBackground
+        default:
+            nil
         }
     }
     
