@@ -17,6 +17,10 @@ class ErrorsTracker {
     }
     
     static var main: ErrorsTracker = .init()
+
+    func removeAll() {
+        self.errors.removeAll()
+    }
     
     func createErrorLog() -> String {
         var ret = ""
