@@ -19,15 +19,6 @@ struct CommentDraftRowView: View {
     let inline: Bool
     var onDelete: (() -> Void)?
     
-    var touchedText: String {
-        if active {
-            return "Just now"
-        }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .short
-        return formatter.localizedString(for: draft.touched, relativeTo: Date.now)
-    }
-    
     var body: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading) {
@@ -36,7 +27,7 @@ struct CommentDraftRowView: View {
                 Text(draft.text)
                     .lineLimit(1)
                 
-                Text(touchedText)
+                Text(draft.touched.formatted())
                     .font(.footnote)
                     .foregroundStyle(.themedSecondary)
             }

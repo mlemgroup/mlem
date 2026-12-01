@@ -19,6 +19,11 @@ class DraftsTracker {
         self.commentsIndex = PersistenceRepository.liveValue.loadCommentDraftsIndex() ?? .init()
     }
     
+    public func clean() async throws {
+        commentsIndex.clean()
+        try await persistenceRepository.saveCommentDraftsIndex(commentsIndex)
+    }
+    
     public func getAvailableCommentDraftsForTarget(_ target: ActorIdentifier) -> [CommentDraft] {
         commentsIndex.retrieveByTarget(target) ?? .init()
     }

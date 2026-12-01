@@ -5,8 +5,6 @@
 //  Created by Sjmarf on 14/07/2024.
 //
 
-// swiftlint:disable file_length
-
 import ComponentViews
 import Haptics
 import LemmyMarkdownUI
@@ -81,11 +79,9 @@ struct CommentEditorView: View {
         }
         self._slurRegex = .init(wrappedValue: AppState.main.firstApi.myInstance?.slurRegex())
 
-        
         if let commentToEdit {
             textView.text = commentToEdit.content.string
         } else {
-            // TODO: resolve logic
             if let context,
                let userAccount,
                let lastDraft = DraftsTracker.liveValue.getMostRecentDraftForTargetAndAuthor(
@@ -95,6 +91,7 @@ struct CommentEditorView: View {
                 self._language = .init(wrappedValue: lastDraft.language)
                 self._draftSaved = .init(wrappedValue: lastDraft.touched)
                 textView.text = lastDraft.text
+                textIsEmpty = lastDraft.text.isEmpty
             } else {
                 textView.text = ""
             }
@@ -122,8 +119,6 @@ struct CommentEditorView: View {
                                     }
                                     Divider()
                                     Button("Delete Draft", icon: .general.delete, role: .destructive) {
-                                        // TODO: prevent this from autosaving
-                                        timer.upstream.connect().cancel()
                                         Task {
                                             await deleteDraft(draft.draftId)
                                         }
@@ -181,23 +176,7 @@ struct CommentEditorView: View {
             }
         }
         .onChange(of: account) {
-            Task {
-                await saveDraft()
-            }
-            if let instance = account.api.myInstance {
-                slurRegex = instance.slurRegex()
-                checkSlurFilter(text: textView.text)
-            } else {
-                Task {
-                    do {
-                        let instance = try await account.api.getMyInstance()
-                        slurRegex = instance.slurRegex()
-                        checkSlurFilter(text: textView.text)
-                    } catch {
-                        handleError(error)
-                    }
-                }
-            }
+            handleAccountChange()
         }
         .onAppear {
             loadAvailableDrafts()
@@ -220,18 +199,7 @@ struct CommentEditorView: View {
                                 textIsEmpty = $0.isEmpty
                             }
                             checkSlurFilter(text: $0)
-                            
-                            task?.cancel()
-                            task = Task {
-                                do {
-                                    try await Task.sleep(for: .seconds(1))
-                                } catch {
-                                    handleError(error)
-                                }
-                                guard !Task.isCancelled else { return }
-                                print("SAVING...")
-                                await saveDraft()
-                            }
+                            debouncedSaveDraft()
                         },
                         prompt: "Start writing...",
                         textView: textView,
@@ -276,13 +244,17 @@ struct CommentEditorView: View {
                         .padding(.horizontal, Constants.main.standardSpacing)
                 }
                 
-                if let availableDrafts, !availableDrafts.isEmpty {
-                    draftPicker(drafts: availableDrafts)
-                        .padding(Constants.main.standardSpacing)
-                        .background(.themedSecondaryGroupedBackground, in: .rect(cornerRadius: Constants.main.standardSpacing))
-                        .paletteBorder(cornerRadius: Constants.main.standardSpacing)
-                        .padding(.horizontal, Constants.main.standardSpacing)
-                }
+                draftPicker
+                    .padding(Constants.main.standardSpacing)
+                    .background(.themedSecondaryGroupedBackground, in: .rect(cornerRadius: Constants.main.standardSpacing))
+                    .paletteBorder(cornerRadius: Constants.main.standardSpacing)
+                    .padding(.horizontal, Constants.main.standardSpacing)
+                
+                newDraftButton
+                    .padding(Constants.main.standardSpacing)
+                    .background(.themedSecondaryGroupedBackground, in: .rect(cornerRadius: Constants.main.standardSpacing))
+                    .paletteBorder(cornerRadius: Constants.main.standardSpacing)
+                    .padding(.horizontal, Constants.main.standardSpacing)
                 
                 contextView
                     .padding(Constants.main.standardSpacing)
@@ -382,30 +354,42 @@ struct CommentEditorView: View {
     }
     
     @ViewBuilder
-    func draftPicker(drafts: [CommentDraft]) -> some View {
-        VStack {
-            ForEach(drafts, id: \.draftId) { draft in
-                CommentDraftRowView(draft: draft, active: self.draft?.draftId == draft.draftId, inline: true) {
-                    availableDrafts?.removeAll { $0.authorActorId == draft.authorActorId }
-                    if draft.draftId == self.draft?.draftId {
-                        self.draft = nil
+    var draftPicker: some View {
+        if let availableDrafts, !availableDrafts.isEmpty {
+            DisclosureGroup("^[\(availableDrafts.count) Draft](inflect: true)") {
+                VStack {
+                    ForEach(availableDrafts, id: \.draftId) { draft in
+                        CommentDraftRowView(draft: draft, active: self.draft?.draftId == draft.draftId, inline: true) {
+                            self.availableDrafts?.removeAll { $0.draftId == draft.draftId }
+                            if draft.draftId == self.draft?.draftId {
+                                self.draft = nil
+                            }
+                        }
+                        .contentShape(.rect)
+                        .onTapGesture {
+                            Task {
+                                await saveDraft()
+                                loadDraft(draft)
+                            }
+                        }
+                        .padding(.vertical, Constants.main.compactSpacing)
+                        
+                        if draft.draftId != availableDrafts.last?.draftId {
+                            Divider()
+                        }
                     }
                 }
-                .contentShape(.rect)
-                .onTapGesture {
-                    Task {
-                        await saveDraft()
-                        loadDraft(draft)
-                    }
-                }
-                
-                if draft.draftId != drafts.last?.draftId {
-                    Divider()
-                        .padding(.bottom, Constants.main.standardSpacing)
-                }
+                .padding(.top, Constants.main.standardSpacing)
             }
         }
     }
+    
+    @ViewBuilder
+    var newDraftButton: some View {
+        Button("New Draft") {
+            newDraft()
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+        .disabled(textIsEmpty)
+    }
 }
-
-// swiftlint:enable file_length

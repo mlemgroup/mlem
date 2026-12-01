@@ -64,6 +64,26 @@ extension CommentEditorView {
         }
     }
     
+    func handleAccountChange() {
+        Task {
+            await saveDraft()
+        }
+        if let instance = account.api.myInstance {
+            slurRegex = instance.slurRegex()
+            checkSlurFilter(text: textView.text)
+        } else {
+            Task {
+                do {
+                    let instance = try await account.api.getMyInstance()
+                    slurRegex = instance.slurRegex()
+                    checkSlurFilter(text: textView.text)
+                } catch {
+                    handleError(error)
+                }
+            }
+        }
+    }
+    
     func send() async {
         uploadHistory.deleteWhereNotPresent(in: textView.text)
         do {
@@ -143,6 +163,21 @@ extension CommentEditorView {
         }
     }
     
+    func debouncedSaveDraft() {
+        task?.cancel()
+        task = Task {
+            do {
+                try await Task.sleep(for: .seconds(1))
+            } catch is CancellationError {
+                // noop
+            } catch {
+                handleError(error)
+            }
+            guard !Task.isCancelled else { return }
+            await saveDraft()
+        }
+    }
+    
     func deleteDraft(_ draftId: UUID) async {
         do {
             try await draftsTracker.deleteCommentDraft(draftId)
@@ -196,5 +231,18 @@ extension CommentEditorView {
         draftSaved = draft.touched
         textView.text = draft.text
         textView.delegate?.textViewDidChange?(textView) // required to clear prompt, assignment doesn't trigger didChange
+    }
+    
+    func newDraft() {
+        Task {
+            await saveDraft()
+            
+            self.draft = nil
+            language = nil
+            draftSaved = nil
+            textView.text = ""
+            
+            loadAvailableDrafts()
+        }
     }
 }

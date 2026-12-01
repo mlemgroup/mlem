@@ -20,6 +20,7 @@ struct ContentView: View {
     @Environment(\.layoutDirection) var layoutDirection
     
     @Dependency(\.persistenceRepository) var persistenceRepository
+    @Dependency(\.draftsTracker) var draftsTracker
     
     @Setting(\.appearance_palette) var colorPalette
     @Setting(\.tab_profile_labelType) var tabProfileLabelType
@@ -58,6 +59,13 @@ struct ContentView: View {
                     selectedAvatarImage = nil
                     if let url = appState.firstAccount.avatar {
                         await loadAvatar(url: url)
+                    }
+                }
+                .task {
+                    do {
+                        try await draftsTracker.clean()
+                    } catch {
+                        handleError(error)
                     }
                 }
                 .onReceive(cacheCleanTimer) { _ in
