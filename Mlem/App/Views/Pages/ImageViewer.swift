@@ -85,7 +85,7 @@ struct ImageViewer: View {
     /// Whether the controls are currently visible
     @State var controlsShown: Bool
     
-    init(url: URL) {
+    init(url: URL, mediaTracker: MediaTracker) {
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
         components.queryItems = components.queryItems?.filter { $0.name != "thumbnail" }
         self.controlOpacity = Settings.get(\.imageViewer_showControls) == .immediately ? 1 : 0
@@ -93,7 +93,7 @@ struct ImageViewer: View {
         let url = components.url!
         
         self.url = url
-        self.controlState = MediaTracker.main.controlState(for: url) {
+        self.controlState = mediaTracker.controlState(for: url) {
             .init(
                 url: url,
                 blurred: false,
@@ -374,5 +374,15 @@ struct ImageViewer: View {
         if let fileUrl = await downloadImageToFileSystem(url: url) {
             quickLookUrl = fileUrl
         }
+    }
+}
+
+struct ImageViewerPage: View {
+    @Environment(MediaTracker.self) var mediaTracker
+    
+    let url: URL
+    
+    var body: some View {
+        ImageViewer(url: url, mediaTracker: mediaTracker)
     }
 }

@@ -67,7 +67,7 @@ extension NavigationPage {
         case let .externalApiInfo(api: api, actorId: actorId):
             ExternalApiInfoView(api: api, actorId: actorId)
         case let .imageViewer(url):
-            ImageViewer(url: url)
+            ImageViewerPage(url: url)
         case .quickSwitcher:
             QuickSwitcherView()
         case let .report(target, community):
