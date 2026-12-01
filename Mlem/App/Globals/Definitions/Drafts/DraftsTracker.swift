@@ -21,7 +21,7 @@ class DraftsTracker {
     
     public func clean() async throws {
         commentsIndex.clean()
-        try await persistenceRepository.saveCommentDraftsIndex(commentsIndex)
+        try await saveCommentsIndex()
     }
     
     public func getAvailableCommentDraftsForTarget(_ target: ActorIdentifier) -> [CommentDraft] {
@@ -50,12 +50,12 @@ class DraftsTracker {
             targetActorId: targetActorId,
             language: language,
             text: text)
-        try await persistenceRepository.saveCommentDraftsIndex(commentsIndex)
+        try await saveCommentsIndex()
         return draft
     }
     
     public func deleteCommentDraft(_ draftId: UUID) async throws {
         commentsIndex.deindex(draftId)
-        try await persistenceRepository.saveCommentDraftsIndex(commentsIndex)
+        try await saveCommentsIndex()
     }
 }

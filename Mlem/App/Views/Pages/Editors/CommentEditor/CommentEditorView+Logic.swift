@@ -8,8 +8,6 @@
 import MlemMiddleware
 import SwiftUI
 
-import os
-
 extension CommentEditorView {
     func resolveContext() async {
         guard let originalContext else { return }
@@ -217,8 +215,6 @@ extension CommentEditorView {
             assertionFailure("Tried to load unresolved draft")
             return
         }
-        
-        Logger.dev.info("Loading \(draft.draftId)")
         
         if let currentDraft = self.draft {
             availableDrafts?.prepend(currentDraft)
