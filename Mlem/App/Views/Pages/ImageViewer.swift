@@ -58,6 +58,8 @@ struct ImageViewer: View {
     /// True when dimissal is in progress, false otherwise
     @State var isDismissing: Bool = false
     
+    @State var barsHiddenForDrag: Bool = false
+    
     /// Vertical offset of the viewer
     @State var offset: CGFloat = 0
     
@@ -81,12 +83,13 @@ struct ImageViewer: View {
     @State var devToolsShown: Bool = false
     
     /// Whether the controls are currently visible
-    var controlsShown: Bool { controlOpacity > 0 }
+    @State var controlsShown: Bool
     
     init(url: URL) {
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
         components.queryItems = components.queryItems?.filter { $0.name != "thumbnail" }
         self.controlOpacity = Settings.get(\.imageViewer_showControls) == .immediately ? 1 : 0
+        self.controlsShown = Settings.get(\.imageViewer_showControls) == .immediately
         let url = components.url!
         
         self.url = url
@@ -102,29 +105,15 @@ struct ImageViewer: View {
     }
     
     var body: some View {
-        ZoomableImageView(
-            url: url,
-            controlState: controlState,
-            scale: $zoomScale,
-            offset: $zoomOffset,
-            customDragMoved: dragMoved,
-            customDragEnded: dragEnded
-        ) {
-            if enableControlTap, (showControls != .never) || controlState.animationAvailable {
-                if controlsShown {
-                    hideControls()
-                } else {
-                    showControls()
-                }
-            }
-        }
-        .offset(y: offset)
-        .background(.black)
-        .overlay(controlOverlay)
-        .overlay(alignment: .topLeading) {
-            if showZoomIndicator {
-                scaleDisplay
-            }
+        NavigationStack {
+            content
+                .toolbar { toolbarContent }
+                .toolbarVisibility(
+                    controlsShown && !barsHiddenForDrag ? .visible : .hidden,
+                    for: .navigationBar, .bottomBar
+                )
+                .toolbarColorScheme(.dark, for: .navigationBar, .bottomBar)
+                .containerBackground(.clear, for: .navigation)
         }
         .opacity(opacity)
         .onChange(of: isZoomed) {
@@ -167,6 +156,35 @@ struct ImageViewer: View {
         .statusBarHidden(!isDismissing)
     }
     
+    @ViewBuilder
+    var content: some View {
+        ZoomableImageView(
+            url: url,
+            controlState: controlState,
+            scale: $zoomScale,
+            offset: $zoomOffset,
+            customDragMoved: dragMoved,
+            customDragEnded: dragEnded
+        ) {
+            if enableControlTap, (showControls != .never) || controlState.animationAvailable {
+                if controlsShown {
+                    hideControls()
+                } else {
+                    showControls()
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .offset(y: offset)
+        .background(.black)
+        .overlay(controlOverlay)
+        .overlay(alignment: .topLeading) {
+            if showZoomIndicator {
+                scaleDisplay
+            }
+        }
+    }
+    
     func dragMoved(value: BridgeDragValue) {
         guard !isZoomed else {
             return
@@ -180,7 +198,14 @@ struct ImageViewer: View {
                 handleScrubUpdate(value)
             }
         } else if !isDismissing {
-            handleOffsetUpdate(value.translation.height)
+            if barsHiddenForDrag {
+                handleOffsetUpdate(value.translation.height)
+            } else {
+                withAnimation(.easeOut(duration: duration)) {
+                    barsHiddenForDrag = true
+                    handleOffsetUpdate(value.translation.height)
+                }
+            }
         }
     }
     
@@ -209,6 +234,9 @@ struct ImageViewer: View {
                     enableControlTap = true
                 }
                 animateOffsetUpdate(0)
+                withAnimation(.easeIn(duration: duration)) {
+                    barsHiddenForDrag = false
+                }
             }
         }
     }
@@ -237,6 +265,7 @@ struct ImageViewer: View {
                 controlOffset = maxControlOffset
             }
             controlOpacity = 0
+            controlsShown = false
         }
     }
     
@@ -248,6 +277,7 @@ struct ImageViewer: View {
         
         withAnimation(.easeIn(duration: duration)) {
             controlOpacity = 1
+            controlsShown = true
             if withSlide {
                 controlOffset = 0
             }
