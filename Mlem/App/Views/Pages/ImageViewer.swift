@@ -112,9 +112,9 @@ struct ImageViewer: View {
                     controlsShown && !barsHiddenForDrag ? .visible : .hidden,
                     for: .navigationBar, .bottomBar
                 )
-                .toolbarColorScheme(.dark, for: .navigationBar, .bottomBar)
                 .containerBackground(.clear, for: .navigation)
         }
+        .environment(\.colorScheme, .dark)
         .opacity(opacity)
         .onChange(of: isZoomed) {
             if isZoomed {
