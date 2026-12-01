@@ -19,7 +19,7 @@ struct ImageViewer: View {
     
     let duration: CGFloat = 0.25
     let maxControlOffset: CGFloat = 50
-    let screenHeight: CGFloat = UIScreen.main.bounds.height
+    @State var viewerSize: CGSize = .zero
     
     @State var controlState: MediaControlState
 
@@ -175,6 +175,11 @@ struct ImageViewer: View {
             }
         }
         .ignoresSafeArea()
+        .onGeometryChange(for: CGSize.self) { proxy in
+            proxy.size
+        } action: { newValue in
+            viewerSize = newValue
+        }
         .offset(y: offset)
         .background(.black)
         .overlay(controlOverlay)
@@ -228,7 +233,7 @@ struct ImageViewer: View {
         } else {
             // dismiss swipe ended: choose whether to dismiss or reset
             if abs(offset) > CGFloat(dismissThreshold) * 10 {
-                swipeDismiss(finalOffset: offset > 0 ? screenHeight : -screenHeight)
+                swipeDismiss(finalOffset: offset > 0 ? viewerSize.height : -viewerSize.height)
             } else {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     enableControlTap = true
@@ -250,7 +255,7 @@ struct ImageViewer: View {
         }
     }
     
-    private func swipeDismiss(finalOffset: CGFloat = UIScreen.main.bounds.height) {
+    private func swipeDismiss(finalOffset: CGFloat) {
         isDismissing = true
         animateOffsetUpdate(finalOffset) {
             withoutAnimation {
@@ -319,7 +324,7 @@ struct ImageViewer: View {
             controlOffset = absOffset / 3
             controlOpacity = 1.0 - (controlOffset / maxControlOffset)
         }
-        opacity = 1.0 - (absOffset / screenHeight)
+        opacity = 1.0 - (absOffset / viewerSize.height)
     }
     
     /// Responds to scrub updates
@@ -334,7 +339,7 @@ struct ImageViewer: View {
         // to the value corresponding to the scrub start position
         if scrubStartedPlaybackPosition == nil {
             scrubStartedPlaybackPosition = onPlaybackBar ?
-                value.startLocation.x / UIScreen.main.bounds.width :
+                value.startLocation.x / viewerSize.width :
                 controlState.playbackPosition
         }
         
@@ -360,7 +365,7 @@ struct ImageViewer: View {
         // compute x translation since scrub segment began and adjust by scrub rate
         let scrubSegmentTranslation = (value.translation.width - scrubSegmentOffset) * scrubRate
         // convert translation to a percentage of scrub area
-        let scrubTargetDelta = scrubSegmentTranslation / UIScreen.main.bounds.width
+        let scrubTargetDelta = scrubSegmentTranslation / viewerSize.width
         let newScrubTarget = (scrubStartedPlaybackPosition + scrubTargetDelta).bounded(lower: 0, upper: 1)
         controlState.scrubTarget = newScrubTarget
     }
