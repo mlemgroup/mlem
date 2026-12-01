@@ -41,13 +41,13 @@ extension ImageViewer {
                 }
             }
         }
-        .ignoresSafeArea()
         .onGeometryChange(for: CGSize.self) { proxy in
             proxy.size
         } action: { newValue in
             viewerSize = newValue
         }
         .offset(y: offset)
+        .ignoresSafeArea()
         .background(.black)
         .overlay(controlOverlay)
         .overlay(alignment: .topLeading) {
