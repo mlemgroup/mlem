@@ -30,7 +30,7 @@ public class BackendClient {
     
     public internal(set) var environment: BackendEnvironment = .production
     
-    public internal(set) var flairs: MlemFlairs = .init(developers: .init())
+    public internal(set) var badges: MlemBadges = .init(developers: .init())
     public internal(set) var testflightUpdate: URL?
     
     internal var baseUrl: URL { environment.address }
@@ -52,7 +52,7 @@ public class BackendClient {
     internal func refresh() {
         Task {
             do {
-                try await fetchFlairs()
+                try await fetchBadges()
                 try await fetchTestflightUpdate()
             } catch {
                 log.error("\(error.localizedDescription)")

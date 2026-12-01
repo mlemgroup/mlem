@@ -33,7 +33,7 @@ extension CommunityOrPerson {
     }
     
     func nameTextView(
-        showFlairs: Bool,
+        showBadges: Bool,
         showInstance: Bool = true,
         communityContext: Community? = nil,
         font: Font = .body,
@@ -48,8 +48,8 @@ extension CommunityOrPerson {
             nameColor: nameColor,
             instanceColor: instanceColor
         )
-        if showFlairs, let flairs = (self as? Person)?.flairs(communityContext: communityContext) {
-            return flairs.textView.font(font) + Text(attributedName ?? "")
+        if showBadges, let badges = (self as? Person)?.badges(communityContext: communityContext) {
+            return badges.textView.font(font) + Text(attributedName ?? "")
         } else {
             return Text(attributedName ?? "")
         }

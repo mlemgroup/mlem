@@ -12,17 +12,17 @@ extension Person {
     var shouldHideInFeed: Bool { blocked_.realizedValue || purged }
 
     var isMlemDeveloper: Bool {
-        BackendClient.main.flairs.developers.contains(actorId.description)
+        BackendClient.main.badges.developers.contains(actorId.description)
     }
     
-    func flairs(
+    func badges(
         interactableContext interactable: (any InteractableProviding)? = nil,
         communityContext community: Community? = nil
-    ) -> [PersonFlair] {
+    ) -> [PersonBadge] {
         @Setting(\.person_ageVisibility) var alwaysShowAccountAge
         
         let community = community ?? interactable?.community.value
-        var output: Set<PersonFlair> = []
+        var output: Set<PersonBadge> = []
         
         if isMlemDeveloper {
             output.insert(.developer)
@@ -49,7 +49,7 @@ extension Person {
             } else {
                 assertionFailure("No creator!")
             }
-            output.formUnion(interactable.contextualFlairs())
+            output.formUnion(interactable.contextualBadges())
         } else {
             if api.myInstance?.administrators.value?.contains(where: { $0.id == id }) ?? false {
                 output.insert(.admin)

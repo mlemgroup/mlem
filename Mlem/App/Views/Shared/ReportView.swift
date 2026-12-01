@@ -51,7 +51,7 @@ struct ReportView: View {
     var reportDetailsView: some View {
         VStack(alignment: .leading) {
             let reporterLabel = report.creator.nameTextView(
-                showFlairs: false,
+                showBadges: false,
                 showInstance: true,
                 font: .footnote,
                 palette: palette,
@@ -77,7 +77,7 @@ struct ReportView: View {
     var resolutionInfoView: some View {
         if report.resolved, let resolver = report.resolver {
             let resolverLabel = resolver.nameTextView(
-                showFlairs: false,
+                showBadges: false,
                 showInstance: true,
                 font: .footnote,
                 palette: palette,
