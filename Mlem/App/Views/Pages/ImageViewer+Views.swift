@@ -79,13 +79,17 @@ extension ImageViewer {
     
     // MARK: Toolbar
     
+    var barsShown: Bool { controlsShown && !barsHiddenForDrag }
+    
     @ToolbarContentBuilder
     var toolbarContent: some ToolbarContent {
         if developerMode {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Toggle Developer Tools", icon: .settings.developerMode) {
-                    withAnimation {
-                        devToolsShown.toggle()
+                if barsShown {
+                    Button("Toggle Developer Tools", icon: .settings.developerMode) {
+                        withAnimation {
+                            devToolsShown.toggle()
+                        }
                     }
                 }
             }
@@ -93,8 +97,10 @@ extension ImageViewer {
         
         if showCloseButton {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(role: .close) {
-                    fadeDismiss()
+                if barsShown {
+                    Button(role: .close) {
+                        fadeDismiss()
+                    }
                 }
             }
         }

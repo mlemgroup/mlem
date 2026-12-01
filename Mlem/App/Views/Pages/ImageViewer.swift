@@ -108,10 +108,7 @@ struct ImageViewer: View {
         NavigationStack {
             content
                 .toolbar { toolbarContent }
-                .toolbarVisibility(
-                    controlsShown && !barsHiddenForDrag ? .visible : .hidden,
-                    for: .navigationBar, .bottomBar
-                )
+                .toolbarVisibility(barsShown ? .visible : .hidden, for: .navigationBar, .bottomBar)
                 .containerBackground(.clear, for: .navigation)
         }
         .environment(\.colorScheme, .dark)
