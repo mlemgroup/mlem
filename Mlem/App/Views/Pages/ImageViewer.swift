@@ -156,40 +156,6 @@ struct ImageViewer: View {
         .statusBarHidden(!isDismissing)
     }
     
-    @ViewBuilder
-    var content: some View {
-        ZoomableImageView(
-            url: url,
-            controlState: controlState,
-            scale: $zoomScale,
-            offset: $zoomOffset,
-            customDragMoved: dragMoved,
-            customDragEnded: dragEnded
-        ) {
-            if enableControlTap, (showControls != .never) || controlState.animationAvailable {
-                if controlsShown {
-                    hideControls()
-                } else {
-                    showControls()
-                }
-            }
-        }
-        .ignoresSafeArea()
-        .onGeometryChange(for: CGSize.self) { proxy in
-            proxy.size
-        } action: { newValue in
-            viewerSize = newValue
-        }
-        .offset(y: offset)
-        .background(.black)
-        .overlay(controlOverlay)
-        .overlay(alignment: .topLeading) {
-            if showZoomIndicator {
-                scaleDisplay
-            }
-        }
-    }
-    
     func dragMoved(value: BridgeDragValue) {
         guard !isZoomed else {
             return
