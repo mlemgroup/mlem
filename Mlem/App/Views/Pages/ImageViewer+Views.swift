@@ -9,20 +9,6 @@ import SwiftUI
 import Icons
 
 extension ImageViewer {
-    struct ControlTranslationEffect: GeometryEffect {
-        var offset: CGFloat
-        var isDismissing: Bool
-
-        var animatableData: CGFloat {
-            get { isDismissing ? 0 : offset }
-            set { offset = newValue }
-        }
-
-        func effectValue(size: CGSize) -> ProjectionTransform {
-            return ProjectionTransform(.init(translationX: 0, y: offset))
-        }
-    }
-
     @ViewBuilder
     var content: some View {
         ZoomableImageView(
@@ -37,7 +23,7 @@ extension ImageViewer {
                 if controlsShown {
                     hideControls()
                 } else {
-                    showControls()
+                    revealControls()
                 }
             }
         }
@@ -64,17 +50,14 @@ extension ImageViewer {
                 devToolsPanel
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.horizontal, Constants.main.standardSpacing)
-                    .modifier(ControlTranslationEffect(offset: -controlOffset, isDismissing: isDismissing))
             }
             Spacer()
             if controlState.animationAvailable {
                 playbackBar
                     .padding(.bottom, Constants.main.standardSpacing)
-                    .modifier(ControlTranslationEffect(offset: controlOffset, isDismissing: isDismissing))
             }
         }
-        .environment(\.colorScheme, .dark)
-        .opacity(controlOpacity)
+        .opacity(barsShown ? 1 : 0)
     }
     
     // MARK: Toolbar

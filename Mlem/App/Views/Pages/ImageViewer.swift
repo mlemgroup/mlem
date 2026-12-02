@@ -18,7 +18,6 @@ struct ImageViewer: View {
     let url: URL
     
     let duration: CGFloat = 0.25
-    let maxControlOffset: CGFloat = 50
     @State var viewerSize: CGSize = .zero
     
     @State var controlState: MediaControlState
@@ -66,12 +65,6 @@ struct ImageViewer: View {
     /// Opacity of the viewer
     @State var opacity: CGFloat = 0
     
-    /// Vertical offset for the control overlay
-    @State var controlOffset: CGFloat = 0
-    
-    /// Opacity for the control overlay
-    @State var controlOpacity: CGFloat = 1
-    
     /// When true, enables tapping to show/hide controls
     @State var enableControlTap: Bool = true
     
@@ -88,7 +81,6 @@ struct ImageViewer: View {
     init(url: URL, mediaTracker: MediaTracker) {
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
         components.queryItems = components.queryItems?.filter { $0.name != "thumbnail" }
-        self.controlOpacity = Settings.get(\.imageViewer_showControls) == .immediately ? 1 : 0
         self.controlsShown = Settings.get(\.imageViewer_showControls) == .immediately
         let url = components.url!
         
@@ -115,9 +107,9 @@ struct ImageViewer: View {
         .opacity(opacity)
         .onChange(of: isZoomed) {
             if isZoomed {
-                hideControls(withSlide: true)
+                hideControls()
             } else if showControls == .immediately {
-                showControls(withSlide: true)
+                revealControls()
             }
         }
         .onAppear {
@@ -227,28 +219,18 @@ struct ImageViewer: View {
         }
     }
     
-    func hideControls(withSlide: Bool = false) {
+    func hideControls() {
         withAnimation(.easeOut(duration: duration)) {
-            if withSlide {
-                controlOffset = maxControlOffset
-            }
-            controlOpacity = 0
             controlsShown = false
         }
     }
     
     /// Returns controls to a visible state
-    func showControls(withSlide: Bool = false) {
+    func revealControls() {
         guard !controlsShown else { return }
         
-        controlOffset = withSlide ? maxControlOffset : 0
-        
         withAnimation(.easeIn(duration: duration)) {
-            controlOpacity = 1
             controlsShown = true
-            if withSlide {
-                controlOffset = 0
-            }
         }
     }
     
@@ -278,22 +260,17 @@ struct ImageViewer: View {
         }
     }
     
-    /// Updates offset, controlOffset, and opacity to match the given raw offset˜
+    /// Updates offset and opacity to match the given raw offset
     /// - Parameter newOffset: raw offset to update for
     private func handleOffsetUpdate(_ newOffset: CGFloat) {
-        let absOffset = abs(newOffset)
         offset = newOffset
-        if controlsShown {
-            controlOffset = absOffset / 3
-            controlOpacity = 1.0 - (controlOffset / maxControlOffset)
-        }
-        opacity = 1.0 - (absOffset / viewerSize.height)
+        opacity = 1.0 - (abs(newOffset) / viewerSize.height)
     }
     
     /// Responds to scrub updates
     /// - Parameter value: latest scrub gesture value
     private func handleScrubUpdate(_ value: BridgeDragValue) {
-        showControls()
+        revealControls()
         
         let onPlaybackBar: Bool = playbackBarHitbox?.contains(value.startLocation) ?? false
         
