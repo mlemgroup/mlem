@@ -68,11 +68,9 @@ extension ImageViewer {
     var toolbarContent: some ToolbarContent {
         if developerMode {
             ToolbarItem(placement: .topBarTrailing) {
-                if barsShown {
-                    Button("Toggle Developer Tools", icon: .settings.developerMode) {
-                        withAnimation {
-                            devToolsShown.toggle()
-                        }
+                Button("Toggle Developer Tools", icon: .settings.developerMode) {
+                    withAnimation {
+                        devToolsShown.toggle()
                     }
                 }
             }
@@ -80,10 +78,8 @@ extension ImageViewer {
         
         if showCloseButton {
             ToolbarItem(placement: .topBarTrailing) {
-                if barsShown {
-                    Button(role: .close) {
-                        fadeDismiss()
-                    }
+                Button(role: .close) {
+                    fadeDismiss()
                 }
             }
         }
