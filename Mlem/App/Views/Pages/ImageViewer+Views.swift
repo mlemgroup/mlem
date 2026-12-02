@@ -11,6 +11,19 @@ import Icons
 extension ImageViewer {
     @ViewBuilder
     var content: some View {
+        ZStack {
+            media
+            controlOverlay
+        }
+        .overlay(alignment: .topLeading) {
+            if showZoomIndicator {
+                scaleDisplay
+            }
+        }
+    }
+    
+    @ViewBuilder
+    var media: some View {
         ZoomableImageView(
             url: url,
             controlState: controlState,
@@ -35,12 +48,6 @@ extension ImageViewer {
         .offset(y: offset)
         .ignoresSafeArea()
         .background(.black)
-        .overlay(controlOverlay)
-        .overlay(alignment: .topLeading) {
-            if showZoomIndicator {
-                scaleDisplay
-            }
-        }
     }
     
     @ViewBuilder
@@ -52,7 +59,7 @@ extension ImageViewer {
                     .padding(.horizontal, Constants.main.standardSpacing)
             }
             Spacer()
-            if controlState.animationAvailable {
+            if controlState.animationAvailable, !playbackBarInToolbar {
                 playbackBar
                     .padding(.bottom, Constants.main.standardSpacing)
             }
@@ -64,10 +71,67 @@ extension ImageViewer {
     
     var barsShown: Bool { controlsShown && !barsHiddenForDrag }
     
+    var playbackBarInToolbar: Bool { toolbarVerticalEdge == nil }
+    
     @ToolbarContentBuilder
     var toolbarContent: some ToolbarContent {
+        if playbackBarInToolbar {
+            developerToolsItem(placement: .topBarTrailing)
+            closeItem(placement: .topBarTrailing)
+            actionItems(placement: .topBarLeading)
+            playbackItems(placement: .bottomBar)
+        } else {
+            closeItem(placement: .topBarTrailing)
+            developerToolsItem(placement: .topBarTrailing)
+            actionItems(placement: .topBarTrailing)
+            playbackItems(placement: .bottomBar)
+        }
+    }
+    
+    @ToolbarContentBuilder
+    func playbackItems(placement: ToolbarItemPlacement) -> some ToolbarContent {
+        if controlState.animationAvailable {
+            ToolbarItem(placement: placement) {
+                playButton
+            }
+            
+            if playbackBarInToolbar {
+                ToolbarItem(placement: placement) {
+                    playbackBar
+                        .frame(width: playbackBarToolbarWidth)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
+        }
+        
+        if controlState.audioAvailable {
+            ToolbarItem(placement: placement) {
+                muteButton
+            }
+        }
+    }
+    
+    var playbackBarToolbarWidth: CGFloat {
+        let buttonCount: CGFloat = controlState.audioAvailable ? 2 : 1
+        let buttonsWidth = buttonCount * (Constants.main.barIconHitbox + Constants.main.doubleSpacing)
+        return max(viewerSize.width - 4 * Constants.main.doubleSpacing - buttonsWidth, 0)
+    }
+    
+    @ToolbarContentBuilder
+    func closeItem(placement: ToolbarItemPlacement) -> some ToolbarContent {
+        if showCloseButton {
+            ToolbarItem(placement: placement) {
+                Button(role: .close) {
+                    fadeDismiss()
+                }
+            }
+        }
+    }
+    
+    @ToolbarContentBuilder
+    func developerToolsItem(placement: ToolbarItemPlacement) -> some ToolbarContent {
         if developerMode {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: placement) {
                 Button("Toggle Developer Tools", icon: .settings.developerMode) {
                     withAnimation {
                         devToolsShown.toggle()
@@ -75,35 +139,20 @@ extension ImageViewer {
                 }
             }
         }
-        
-        if showCloseButton {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(role: .close) {
-                    fadeDismiss()
-                }
-            }
-        }
-        
-        if controlState.animationAvailable {
-            ToolbarItem(placement: .bottomBar) {
-                playButton
-            }
-        }
-        
-        ToolbarSpacer(.flexible, placement: .bottomBar)
-        
-        ToolbarItemGroup(placement: .bottomBar) {
+    }
+    
+    @ToolbarContentBuilder
+    func actionItems(placement: ToolbarItemPlacement) -> some ToolbarContent {
+        ToolbarItem(placement: placement) {
             saveButton
-            shareButton
-            quickLookButton
         }
         
-        ToolbarSpacer(.flexible, placement: .bottomBar)
+        ToolbarItem(placement: placement) {
+            shareButton
+        }
         
-        if controlState.audioAvailable {
-            ToolbarItem(placement: .bottomBar) {
-                muteButton
-            }
+        ToolbarItem(placement: placement) {
+            quickLookButton
         }
     }
     

@@ -14,6 +14,7 @@ struct ImageViewer: View {
     @Environment(\.colorScheme) var colorScheme
     @Setting(\.dev_developerMode) var developerMode
     @Setting(\.a11y_zoomSliderLocation) var zoomSliderLocation
+    @Environment(\.toolbarVerticalEdge_) var toolbarVerticalEdge
     
     let url: URL
     
