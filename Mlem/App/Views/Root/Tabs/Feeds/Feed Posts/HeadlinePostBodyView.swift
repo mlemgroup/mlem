@@ -15,7 +15,7 @@ struct HeadlinePostBodyView: View {
     @Setting(\.post_thumbnailLocation) var thumbnailLocation
     @Setting(\.safety_blurNsfw) var blurNsfw
     
-    @ScaledMetric(relativeTo: .headline) var titleHostHeightLimit: CGFloat = 75
+    @ScaledMetric(relativeTo: .headline) var titleHostHeightLimit: CGFloat = 80
 
     let post: Post
     var requireConsistentHeight: Bool = false
