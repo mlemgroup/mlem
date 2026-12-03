@@ -13,11 +13,34 @@ extension ImageViewer {
     var content: some View {
         ZStack {
             media
-            controlOverlay
         }
         .overlay(alignment: .topLeading) {
             if showZoomIndicator {
                 scaleDisplay
+            }
+        }
+        .onGeometryChange(for: EdgeInsets.self) { proxy in
+            proxy.safeAreaInsets
+        } action: { newValue in
+            if barsShown {
+                barSafeAreaInsets = newValue
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if developerMode, devToolsShown {
+                devToolsPanel
+                    .padding(.top, barSafeAreaInsets.top)
+                    .padding(.horizontal, Constants.main.standardSpacing)
+                    .opacity(barsShown ? 1 : 0)
+                    .ignoresSafeArea(edges: .top)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if controlState.animationAvailable {
+                playbackBar
+                    .padding(.bottom, barSafeAreaInsets.bottom + playbackBarBottomPadding)
+                    .opacity(barsShown ? 1 : 0)
+                    .ignoresSafeArea(edges: .bottom)
             }
         }
     }
@@ -50,71 +73,61 @@ extension ImageViewer {
         .background(.black)
     }
     
-    @ViewBuilder
-    var controlOverlay: some View {
-        VStack {
-            if developerMode, devToolsShown {
-                devToolsPanel
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.horizontal, Constants.main.standardSpacing)
-            }
-            Spacer()
-            if controlState.animationAvailable, !playbackBarInToolbar {
-                playbackBar
-                    .padding(.bottom, Constants.main.standardSpacing)
-            }
-        }
-        .opacity(barsShown ? 1 : 0)
+    var playbackBarBottomPadding: CGFloat {
+        let barOverhang = toolbarVerticalEdge == nil ? Constants.main.barIconHitbox : 0
+        return Constants.main.standardSpacing + barOverhang
     }
     
     // MARK: Toolbar
     
     var barsShown: Bool { controlsShown && !barsHiddenForDrag }
     
-    var playbackBarInToolbar: Bool { toolbarVerticalEdge == nil }
-    
     @ToolbarContentBuilder
     var toolbarContent: some ToolbarContent {
-        if playbackBarInToolbar {
+        if toolbarVerticalEdge == nil {
             developerToolsItem(placement: .topBarTrailing)
             closeItem(placement: .topBarTrailing)
-            actionItems(placement: .topBarLeading)
-            playbackItems(placement: .bottomBar)
+            playbackItems
         } else {
             closeItem(placement: .topBarTrailing)
             developerToolsItem(placement: .topBarTrailing)
             actionItems(placement: .topBarTrailing)
-            playbackItems(placement: .bottomBar)
+            playbackItems
         }
     }
     
     @ToolbarContentBuilder
-    func playbackItems(placement: ToolbarItemPlacement) -> some ToolbarContent {
+    var playbackItems: some ToolbarContent {
         if controlState.animationAvailable {
-            ToolbarItem(placement: placement) {
+            ToolbarItem(placement: .bottomBar) {
                 playButton
-            }
-            
-            if playbackBarInToolbar {
-                ToolbarItem(placement: placement) {
-                    playbackBar
-                        .frame(width: playbackBarToolbarWidth)
-                }
-                .sharedBackgroundVisibility(.hidden)
             }
         }
         
+        if toolbarVerticalEdge == nil {
+            ToolbarSpacer(.flexible, placement: .bottomBar)
+            
+            ToolbarItemGroup(placement: .bottomBar) {
+                saveButton
+                shareButton
+                quickLookButton
+            }
+            
+            ToolbarSpacer(.flexible, placement: .bottomBar)
+        }
+        
         if controlState.audioAvailable {
-            ToolbarItem(placement: placement) {
+            ToolbarItem(placement: .bottomBar) {
                 muteButton
             }
+        } else if controlState.animationAvailable, toolbarVerticalEdge == nil {
+            ToolbarItem(placement: .bottomBar) {
+                muteButton
+                    .hidden()
+                    .accessibilityHidden(true)
+            }
+            .sharedBackgroundVisibility(.hidden)
         }
-    }
-    
-    var playbackBarToolbarWidth: CGFloat {
-        let buttonCount: CGFloat = controlState.audioAvailable ? 2 : 1
-        let buttonsWidth = buttonCount * (Constants.main.barIconHitbox + Constants.main.doubleSpacing)
-        return max(viewerSize.width - 4 * Constants.main.doubleSpacing - buttonsWidth, 0)
     }
     
     @ToolbarContentBuilder

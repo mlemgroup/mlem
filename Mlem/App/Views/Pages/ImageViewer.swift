@@ -60,6 +60,8 @@ struct ImageViewer: View {
     
     @State var barsHiddenForDrag: Bool = false
     
+    @State var barSafeAreaInsets: EdgeInsets = .init()
+    
     /// Vertical offset of the viewer
     @State var offset: CGFloat = 0
     
