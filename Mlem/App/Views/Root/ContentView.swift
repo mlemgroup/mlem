@@ -61,13 +61,6 @@ struct ContentView: View {
                         await loadAvatar(url: url)
                     }
                 }
-                .task {
-                    do {
-                        try await draftsTracker.clean()
-                    } catch {
-                        handleError(error)
-                    }
-                }
                 .onReceive(cacheCleanTimer) { _ in
                     appState.cleanCaches()
                 }

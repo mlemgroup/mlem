@@ -3771,6 +3771,9 @@
         }
       }
     },
+    "Clear Persisted Drafts" : {
+
+    },
     "Clear Search History" : {
       "localizations" : {
         "es" : {

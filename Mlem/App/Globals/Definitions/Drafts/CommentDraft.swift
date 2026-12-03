@@ -79,7 +79,7 @@ final class CommentDraft: DraftProviding {
         resolved = .succeeded
     }
     
-    func update(
+    func save(
         author: UserAccount,
         language: Locale.Language?,
         text: String

@@ -8,6 +8,7 @@
 import Foundation
 import MlemMiddleware
 import Observation
+import Dependencies
 
 protocol DraftProviding: AnyObject, Codable {
     var draftId: UUID { get }
@@ -22,23 +23,30 @@ protocol DraftProviding: AnyObject, Codable {
     func resolve() async throws
 }
 
-class DraftsIndex<Draft: DraftProviding>: Codable {
+class DraftsIndex<Draft: DraftProviding> {
+    @Dependency(\.persistenceRepository) var persistenceRepository
+    
     private var idIndex: [UUID: Draft]
     private var targetIndex: [ActorIdentifier: [Draft]]
     private var authorIndex: [ActorIdentifier: [Draft]]
     
-    public init() {
+    public init(drafts: [Draft]) {
         self.idIndex = .init()
         self.targetIndex = .init()
         self.authorIndex = .init()
+        
+        drafts.forEach { draft in
+            draft.setIndex(to: self)
+            self.idIndex[draft.draftId] = draft
+            self.targetIndex[draft.targetActorId, default: .init()].append(draft)
+            self.authorIndex[draft.authorActorId, default: .init()].append(draft)
+        }
     }
-    
-    public let persistenceKey: String = "index"
     
     // MARK: Update
     
     /// Inserts a new draft into the index
-    func index(_ draft: Draft) {
+    func index(_ draft: Draft) async throws {
         guard idIndex[draft.draftId] == nil else {
             assertionFailure("Cannot call index() with existing draft")
             return
@@ -48,6 +56,8 @@ class DraftsIndex<Draft: DraftProviding>: Codable {
         idIndex[draft.draftId] = draft
         targetIndex[draft.targetActorId, default: .init()].append(draft)
         authorIndex[draft.authorActorId, default: .init()].append(draft)
+        
+        // TODO: where to persist? Maybe makes more sense at DraftsTracker? Make inheritor classes?
     }
     
     /// Re-indexes the given draft. If any previous... field is provided, assumes that field has changed and
@@ -76,14 +86,6 @@ class DraftsIndex<Draft: DraftProviding>: Codable {
         authorIndex[draftMetadata.authorActorId]?.removeAll { $0.draftId == draftId }
     }
     
-    func clean() {
-        idIndex.values.forEach { draft in
-            if Date.now.timeIntervalSince(draft.touched) > 2_592_000 { // 30 days
-                deindex(draft.draftId)
-            }
-        }
-    }
-    
     // MARK: Retrieve
     
     func retrieveById(_ draftId: UUID) -> Draft? {
@@ -96,31 +98,5 @@ class DraftsIndex<Draft: DraftProviding>: Codable {
     
     func retrieveByAuthor(_ author: ActorIdentifier) -> [Draft]? {
         authorIndex[author]
-    }
-    
-    // MARK: Coding
-    // only the idIndex is directly encoded; other indices are constructed at runtime from it
-    
-    enum CodingKeys: String, CodingKey {
-        case idIndex
-    }
-    
-    required init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        
-        self.idIndex = try values.decode([UUID: Draft].self, forKey: .idIndex)
-        
-        self.targetIndex = .init()
-        self.authorIndex = .init()
-        self.idIndex.values.forEach { draft in
-            draft.setIndex(to: self)
-            self.targetIndex[draft.targetActorId, default: .init()].append(draft)
-            self.authorIndex[draft.authorActorId, default: .init()].append(draft)
-        }
-    }
-    
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(idIndex, forKey: .idIndex)
     }
 }

@@ -79,6 +79,14 @@ struct DeveloperSettingsView: View {
                     handleError(error)
                 }
             }
+            
+            Button("Clear Persisted Drafts") {
+                do {
+                    try persistenceRepository.deleteAllDrafts()
+                } catch {
+                    handleError(error)
+                }
+            }
         }
         .navigationTitle("Developer")
     }

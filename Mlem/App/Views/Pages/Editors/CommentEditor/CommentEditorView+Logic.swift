@@ -147,7 +147,7 @@ extension CommentEditorView {
         }
         do {
             if let draft {
-                try await draft.update(author: account, language: language, text: textView.text)
+                try await draft.save(author: account, language: language, text: textView.text)
                 try await draftsTracker.saveCommentsIndex()
             } else {
                 draft = try await draftsTracker.createCommentDraft(

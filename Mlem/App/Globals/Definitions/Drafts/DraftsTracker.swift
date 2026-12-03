@@ -16,12 +16,7 @@ class DraftsTracker {
     private let commentsIndex: DraftsIndex<CommentDraft>
     
     init() {
-        self.commentsIndex = PersistenceRepository.liveValue.loadCommentDraftsIndex() ?? .init()
-    }
-    
-    public func clean() async throws {
-        commentsIndex.clean()
-        try await saveCommentsIndex()
+        self.commentsIndex = .init(drafts: PersistenceRepository.liveValue.loadCommentDrafts() ?? .init())
     }
     
     public func getAvailableCommentDraftsForTarget(_ target: ActorIdentifier) -> [CommentDraft] {
@@ -34,8 +29,8 @@ class DraftsTracker {
             .first { $0.authorActorId == author }
     }
     
-    public func saveCommentsIndex() async throws {
-        try await persistenceRepository.saveCommentDraftsIndex(commentsIndex)
+    public func saveCommentDraft(_ draft: CommentDraft) async throws {
+        try await persistenceRepository.saveCommentDraft(draft)
     }
     
     public func createCommentDraft(
@@ -50,12 +45,10 @@ class DraftsTracker {
             targetActorId: targetActorId,
             language: language,
             text: text)
-        try await saveCommentsIndex()
         return draft
     }
     
     public func deleteCommentDraft(_ draftId: UUID) async throws {
         commentsIndex.deindex(draftId)
-        try await saveCommentsIndex()
     }
 }
