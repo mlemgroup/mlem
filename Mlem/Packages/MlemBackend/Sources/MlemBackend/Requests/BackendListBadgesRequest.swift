@@ -1,5 +1,5 @@
 //
-//  BackendListFlairsRequest.swift
+//  BackendListBadgesRequest.swift
 //  Mlem
 //
 //  Created by Sjmarf on 2026-03-19.
@@ -8,12 +8,12 @@
 import Foundation
 import Rest
 
-internal struct BackendListFlairsRequest: GetRequest {
+internal struct BackendListBadgesRequest: GetRequest {
     struct Parameters: Encodable {
         let enabledOnly: Bool
     }
 
-    typealias Response = [MlemFlair]
+    typealias Response = [MlemBadge]
     
     let path: String = "v0/mlem/flairs"
     var parameters: Parameters?

@@ -22,7 +22,7 @@ struct AccountAdvancedSettingsView: View {
         Form {
             if let updateSettings = appState.firstPerson?.updateSettings {
                 Section {
-                    Toggle("Bot Account", icon: .lemmy.botFlair, isOn: $isBot)
+                    Toggle("Bot Account", icon: .lemmy.botBadge, isOn: $isBot)
                         .tint(.themedNominalColor(.indigo))
                         .onChange(of: isBot) {
                             Task {

@@ -127,7 +127,7 @@ struct PersonView: View {
             VStack(spacing: 0) {
                 VStack(spacing: Constants.main.standardSpacing) {
                     ProfileHeaderView(person, fallback: .personAvatar)
-                    flairsView(person: person)
+                    badgesView(person: person)
                     bio(person: person)
                 }
                 .padding([.horizontal], Constants.main.standardSpacing)
