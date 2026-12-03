@@ -12,6 +12,8 @@ struct ErrorLogView: View {
     @Environment(ErrorsTracker.self) var errorsTracker
     @Environment(NavigationLayer.self) var navigation
     @Environment(ToastModel.self) var toastModel
+
+    @State var isPresentingClearAlert: Bool = false
     
     var body: some View {
         FancyScrollView {
@@ -30,23 +32,17 @@ struct ErrorLogView: View {
         .navigationTitle("Error Log")
         .toolbar {
             if !errorsTracker.errors.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        Task {
-                            if let url = await downloadTextToFileSystem(
-                                fileName: "mlem_error_log.txt",
-                                text: errorsTracker.createErrorLog()
-                            ) {
-                                navigation.model?.shareInfo = .init(url: url)
-                            } else {
-                                toastModel.add(.failure("Failed to share error log"))
-                            }
-                        }
-                    } label: {
-                        Image(icon: .general.share)
-                    }
+                Button("Clear", icon: .general.delete) {
+                    isPresentingClearAlert = true
                 }
+                Button("Export", icon: .general.share, action: export) 
             }
+        }
+        .alert("Really clear error log?", isPresented: $isPresentingClearAlert) {
+            Button("Clear", role: .destructive) {
+                errorsTracker.removeAll()
+            }
+            Button("Cancel", role: .cancel) {}
         }
     }
     
@@ -91,5 +87,18 @@ struct ErrorLogView: View {
         .padding(Constants.main.standardSpacing)
         .background(.themedSecondaryGroupedBackground)
         .clipShape(.rect(cornerRadius: Constants.main.mediumItemCornerRadius))
+    }
+
+    func export() {
+        Task {
+            if let url = await downloadTextToFileSystem(
+                fileName: "mlem_error_log.txt",
+                text: errorsTracker.createErrorLog()
+            ) {
+                navigation.model?.shareInfo = .init(url: url)
+            } else {
+                toastModel.add(.failure("Failed to share error log"))
+            }
+        }
     }
 }
