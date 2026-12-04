@@ -238,7 +238,7 @@ struct CommentEditorView: View {
                 .padding(.horizontal, Constants.main.standardSpacing)
                 
                 if developerMode, let draft {
-                    Text("\(draft.draftId)")
+                    Text(verbatim: draft.draftId.uuidString)
                         .font(.footnote)
                         .foregroundStyle(.themedSecondary)
                         .padding(.horizontal, Constants.main.standardSpacing)
