@@ -8,12 +8,16 @@
 import Observation
 import Foundation
 import MlemMiddleware
+import Dependencies
 
 @Observable
 final class CommentDraft: DraftProviding {
     enum ResolutionState {
         case notStarted, resolving, succeeded, failed
     }
+    
+    @ObservationIgnored
+    @Dependency(\.persistenceRepository) private var persistenceRepository
     
     private(set) weak var index: DraftsIndex<CommentDraft>?
     
@@ -35,7 +39,7 @@ final class CommentDraft: DraftProviding {
         authorActorId: ActorIdentifier,
         targetActorId: ActorIdentifier,
         language: Locale.Language?,
-        text: String) {
+        text: String) async throws {
             self.index = index
             self.draftId = UUID()
             self.touched = .now
@@ -44,6 +48,7 @@ final class CommentDraft: DraftProviding {
             self.language = language
             self.text = text
             
+            try await persistenceRepository.saveCommentDraft(self)
             index.index(self)
         }
     
@@ -97,7 +102,18 @@ final class CommentDraft: DraftProviding {
         self.language = language
         self.text = text
 
+        try await persistenceRepository.saveCommentDraft(self)
         index.reindex(self, previousTarget: nil, previousAuthor: previousAuthor)
+    }
+    
+    func delete() throws {
+        guard let index else {
+            assertionFailure("Cannot delete without index")
+            return
+        }
+        
+        try persistenceRepository.deleteCommentDraft(self.draftId)
+        index.deindex(self.draftId)
     }
     
     // MARK: Coding

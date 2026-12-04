@@ -24,8 +24,6 @@ protocol DraftProviding: AnyObject, Codable {
 }
 
 class DraftsIndex<Draft: DraftProviding> {
-    @Dependency(\.persistenceRepository) var persistenceRepository
-    
     private var idIndex: [UUID: Draft]
     private var targetIndex: [ActorIdentifier: [Draft]]
     private var authorIndex: [ActorIdentifier: [Draft]]
@@ -46,7 +44,7 @@ class DraftsIndex<Draft: DraftProviding> {
     // MARK: Update
     
     /// Inserts a new draft into the index
-    func index(_ draft: Draft) async throws {
+    func index(_ draft: Draft) {
         guard idIndex[draft.draftId] == nil else {
             assertionFailure("Cannot call index() with existing draft")
             return
@@ -56,8 +54,6 @@ class DraftsIndex<Draft: DraftProviding> {
         idIndex[draft.draftId] = draft
         targetIndex[draft.targetActorId, default: .init()].append(draft)
         authorIndex[draft.authorActorId, default: .init()].append(draft)
-        
-        // TODO: where to persist? Maybe makes more sense at DraftsTracker? Make inheritor classes?
     }
     
     /// Re-indexes the given draft. If any previous... field is provided, assumes that field has changed and

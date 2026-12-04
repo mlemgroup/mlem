@@ -106,7 +106,7 @@ extension CommentEditorView {
             Task { @MainActor in
                 if let draft {
                     Task {
-                        await deleteDraft(draft.draftId)
+                        await deleteDraft(draft)
                     }
                 }
                 
@@ -148,7 +148,6 @@ extension CommentEditorView {
         do {
             if let draft {
                 try await draft.save(author: account, language: language, text: textView.text)
-                try await draftsTracker.saveCommentsIndex()
             } else {
                 draft = try await draftsTracker.createCommentDraft(
                     authorActorId: account.actorId,
@@ -176,11 +175,11 @@ extension CommentEditorView {
         }
     }
     
-    func deleteDraft(_ draftId: UUID) async {
+    func deleteDraft(_ draft: CommentDraft) async {
         do {
-            try await draftsTracker.deleteCommentDraft(draftId)
-            if draftId == draft?.draftId {
-                draft = nil
+            try await draft.delete()
+            if draft.draftId == self.draft?.draftId {
+                self.draft = nil
             }
             loadAvailableDrafts()
         } catch {

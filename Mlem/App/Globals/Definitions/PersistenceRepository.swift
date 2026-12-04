@@ -214,7 +214,9 @@ class PersistenceRepository {
     }
     
     func deleteCommentDraft(_ draftId: UUID) throws {
-        try FileManager.default.removeItem(at: PersistencePath.commentDrafts.appendingPathComponent(draftId.uuidString, conformingTo: .json))
+        try FileManager.default.removeItem(
+            at: PersistencePath.commentDrafts.appendingPathComponent(draftId.uuidString, conformingTo: .json)
+        )
     }
     
     func loadCommentDrafts() -> [CommentDraft]? {

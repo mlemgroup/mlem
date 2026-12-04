@@ -67,7 +67,7 @@ struct CommentDraftRowView: View {
         Button("Delete", icon: .general.delete, role: .destructive) {
             Task {
                 do {
-                    try await draftsTracker.deleteCommentDraft(draft.draftId)
+                    try await draft.delete()
                     onDelete?()
                 } catch {
                     handleError(error)

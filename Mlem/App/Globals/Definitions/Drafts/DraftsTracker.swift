@@ -29,26 +29,18 @@ class DraftsTracker {
             .first { $0.authorActorId == author }
     }
     
-    public func saveCommentDraft(_ draft: CommentDraft) async throws {
-        try await persistenceRepository.saveCommentDraft(draft)
-    }
-    
     public func createCommentDraft(
         authorActorId: ActorIdentifier,
         targetActorId: ActorIdentifier,
         language: Locale.Language?,
         text: String
     ) async throws -> CommentDraft {
-        let draft: CommentDraft = .init(
+        let draft: CommentDraft = try await .init(
             index: commentsIndex,
             authorActorId: authorActorId,
             targetActorId: targetActorId,
             language: language,
             text: text)
         return draft
-    }
-    
-    public func deleteCommentDraft(_ draftId: UUID) async throws {
-        commentsIndex.deindex(draftId)
     }
 }

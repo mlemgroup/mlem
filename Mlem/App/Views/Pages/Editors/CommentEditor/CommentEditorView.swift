@@ -90,8 +90,8 @@ struct CommentEditorView: View {
                 self._draft = .init(wrappedValue: lastDraft)
                 self._language = .init(wrappedValue: lastDraft.language)
                 self._draftSaved = .init(wrappedValue: lastDraft.touched)
+                self._textIsEmpty = .init(wrappedValue: lastDraft.text.isEmpty)
                 textView.text = lastDraft.text
-                textIsEmpty = lastDraft.text.isEmpty
             } else {
                 textView.text = ""
             }
@@ -120,7 +120,7 @@ struct CommentEditorView: View {
                                     Divider()
                                     Button("Delete Draft", icon: .general.delete, role: .destructive) {
                                         Task {
-                                            await deleteDraft(draft.draftId)
+                                            await deleteDraft(draft)
                                         }
                                         dismiss()
                                     }
