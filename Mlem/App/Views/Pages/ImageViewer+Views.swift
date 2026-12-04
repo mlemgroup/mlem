@@ -74,8 +74,9 @@ extension ImageViewer {
     }
     
     var playbackBarBottomPadding: CGFloat {
-        let barOverhang = toolbarVerticalEdge == nil ? Constants.main.barIconHitbox : 0
-        return Constants.main.standardSpacing + barOverhang
+        guard toolbarVerticalEdge == nil else { return Constants.main.standardSpacing }
+        let barOverhang = deviceBottomInset + Constants.main.barIconHitbox - barSafeAreaInsets.bottom
+        return Constants.main.standardSpacing + max(barOverhang, 0)
     }
     
     // MARK: Toolbar

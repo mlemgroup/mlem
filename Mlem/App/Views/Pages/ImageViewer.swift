@@ -61,6 +61,7 @@ struct ImageViewer: View {
     @State var barsHiddenForDrag: Bool = false
     
     @State var barSafeAreaInsets: EdgeInsets = .init()
+    @State var deviceBottomInset: CGFloat = 0
     
     /// Vertical offset of the viewer
     @State var offset: CGFloat = 0
@@ -105,6 +106,11 @@ struct ImageViewer: View {
                 .toolbar { toolbarContent }
                 .toolbarVisibility(barsShown ? .visible : .hidden, for: .navigationBar, .bottomBar)
                 .containerBackground(.clear, for: .navigation)
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.safeAreaInsets.bottom
+        } action: { newValue in
+            deviceBottomInset = newValue
         }
         .environment(\.colorScheme, .dark)
         .opacity(opacity)
