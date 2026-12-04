@@ -20,6 +20,7 @@ struct ContentView: View {
     @Environment(\.layoutDirection) var layoutDirection
     
     @Dependency(\.persistenceRepository) var persistenceRepository
+    @Dependency(\.draftsTracker) var draftsTracker
     
     @Setting(\.appearance_palette) var colorPalette
     @Setting(\.tab_profile_labelType) var tabProfileLabelType

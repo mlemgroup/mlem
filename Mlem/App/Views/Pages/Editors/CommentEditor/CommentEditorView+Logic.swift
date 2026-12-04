@@ -62,6 +62,26 @@ extension CommentEditorView {
         }
     }
     
+    func handleAccountChange() {
+        Task {
+            await saveDraft()
+        }
+        if let instance = account.api.myInstance {
+            slurRegex = instance.slurRegex()
+            checkSlurFilter(text: textView.text)
+        } else {
+            Task {
+                do {
+                    let instance = try await account.api.getMyInstance()
+                    slurRegex = instance.slurRegex()
+                    checkSlurFilter(text: textView.text)
+                } catch {
+                    handleError(error)
+                }
+            }
+        }
+    }
+    
     func send() async {
         uploadHistory.deleteWhereNotPresent(in: textView.text)
         do {
@@ -84,6 +104,12 @@ extension CommentEditorView {
                 return
             }
             Task { @MainActor in
+                if let draft {
+                    Task {
+                        await deleteDraft(draft)
+                    }
+                }
+                
                 textView.resignFirstResponder()
                 textView.isEditable = false
                 hapticManager.play(haptic: .success, tier: .low)
@@ -112,6 +138,106 @@ extension CommentEditorView {
             } catch {
                 handleError(error, silent: true)
             }
+        }
+    }
+    
+    func saveDraft() async {
+        guard let originalContext, !textView.text.isEmpty else {
+            return
+        }
+        do {
+            if let draft {
+                try await draft.save(author: account, language: language, text: textView.text)
+            } else {
+                draft = try await draftsTracker.createCommentDraft(
+                    authorActorId: account.actorId,
+                    targetActorId: originalContext.actorId,
+                    language: language,
+                    text: textView.text)
+            }
+        } catch {
+            handleError(error)
+        }
+    }
+    
+    func debouncedSaveDraft() {
+        task?.cancel()
+        task = Task {
+            do {
+                try await Task.sleep(for: .seconds(1))
+            } catch is CancellationError {
+                // noop
+            } catch {
+                handleError(error)
+            }
+            guard !Task.isCancelled else { return }
+            await saveDraft()
+        }
+    }
+    
+    func deleteDraft(_ draft: CommentDraft) async {
+        do {
+            try await draft.delete()
+            if draft.draftId == self.draft?.draftId {
+                self.draft = nil
+            }
+            loadAvailableDrafts()
+        } catch {
+            handleError(error)
+        }
+    }
+    
+    func loadAvailableDrafts() {
+        guard let originalContext else { return }
+        availableDrafts = draftsTracker
+            .getAvailableCommentDraftsForTarget(originalContext.actorId)
+            .filter { draft in
+                accountsTracker.userAccounts.contains { $0.actorId == draft.authorActorId } &&
+                self.draft?.draftId != draft.draftId
+            }
+            .sorted { $0.touched > $1.touched }
+        availableDrafts?.forEach { draft in
+            if draft.resolved == .notStarted {
+                Task {
+                    do {
+                        try await draft.resolve()
+                    } catch {
+                        handleError(error)
+                    }
+                }
+            }
+        }
+    }
+    
+    func loadDraft(_ draft: CommentDraft) {
+        guard let authorAccount = draft.author else {
+            assertionFailure("Tried to load unresolved draft")
+            return
+        }
+        
+        if let currentDraft = self.draft {
+            availableDrafts?.prepend(currentDraft)
+        }
+        availableDrafts?.removeAll { $0.draftId == draft.draftId }
+        self.draft = draft
+        
+        account = authorAccount
+        language = draft.language
+        draftSaved = draft.touched
+        textView.text = draft.text
+        textView.delegate?.textViewDidChange?(textView) // required to clear prompt, assignment doesn't trigger didChange
+    }
+    
+    func newDraft() {
+        Task {
+            await saveDraft()
+            
+            self.draft = nil
+            language = nil
+            draftSaved = nil
+            textView.text = ""
+            
+            loadAvailableDrafts()
         }
     }
 }
