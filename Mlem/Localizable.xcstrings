@@ -5531,6 +5531,9 @@
         }
       }
     },
+    "Delete All Drafts" : {
+
+    },
     "Delete Community Favorites" : {
       "localizations" : {
         "en-GB" : {
@@ -5553,7 +5556,7 @@
         }
       }
     },
-    "Delete Draft" : {
+    "Delete Current Draft" : {
 
     },
     "Delete posts and comments" : {
@@ -13915,7 +13918,7 @@
         }
       }
     },
-    "Save Draft" : {
+    "Save Current Draft" : {
 
     },
     "Save Settings" : {

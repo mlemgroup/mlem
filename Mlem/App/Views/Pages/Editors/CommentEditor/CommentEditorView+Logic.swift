@@ -104,7 +104,7 @@ extension CommentEditorView {
                 return
             }
             Task { @MainActor in
-                deleteDraft()
+                deleteCurrentDraft()
                 textView.resignFirstResponder()
                 textView.isEditable = false
                 hapticManager.play(haptic: .success, tier: .low)
@@ -160,7 +160,7 @@ extension CommentEditorView {
         task?.cancel()
         task = Task {
             do {
-                try await Task.sleep(for: .seconds(1))
+                try await Task.sleep(for: .seconds(0.5))
             } catch is CancellationError {
                 // noop
             } catch {
@@ -171,12 +171,21 @@ extension CommentEditorView {
         }
     }
     
-    func deleteDraft() {
+    func deleteCurrentDraft() {
         do {
             guard let draft else { return }
             try draft.delete()
             self.draft = nil
             loadAvailableDrafts()
+        } catch {
+            handleError(error)
+        }
+    }
+    
+    func deleteAllDrafts() {
+        do {
+            try availableDrafts?.forEach { try $0.delete() }
+            deleteCurrentDraft()
         } catch {
             handleError(error)
         }
@@ -192,7 +201,7 @@ extension CommentEditorView {
             }
             .sorted { $0.touched > $1.touched }
         self.availableDrafts = availableDrafts
-        availableDrafts?.forEach { draft in
+        availableDrafts.forEach { draft in
             if draft.resolved == .notStarted {
                 Task {
                     do {
@@ -232,6 +241,7 @@ extension CommentEditorView {
             language = nil
             draftSaved = nil
             textView.text = ""
+            textIsEmpty = true
             
             loadAvailableDrafts()
         }

@@ -15,6 +15,8 @@ import Theming
 import Dependencies
 import Combine
 
+// swiftlint:disable file_length
+
 // swiftlint:disable:next type_body_length
 struct CommentEditorView: View {
     private let log: Logger = .mlemLogger()
@@ -109,10 +111,10 @@ struct CommentEditorView: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
-                            if draft != nil {
-                                Menu("Close", systemImage: "xmark") {
+                            if !textIsEmpty {
+                                Menu("Close", icon: .general.close) {
                                     Section {
-                                        Button("Save Draft", icon: .general.import) {
+                                        Button("Save Current Draft", icon: .general.import) {
                                             Task {
                                                 await saveDraft()
                                             }
@@ -120,9 +122,16 @@ struct CommentEditorView: View {
                                         }
                                     }
                                     Section {
-                                        Button("Delete Draft", icon: .general.delete, role: .destructive) {
-                                            deleteDraft()
+                                        Button("Delete Current Draft", icon: .general.delete, role: .destructive) {
+                                            deleteCurrentDraft()
                                             dismiss()
+                                        }
+                                        
+                                        if !(availableDrafts?.isEmpty ?? true) {
+                                            Button("Delete All Drafts", icon: .general.delete, role: .destructive) {
+                                                deleteAllDrafts()
+                                                dismiss()
+                                            }
                                         }
                                     }
                                 }
@@ -222,11 +231,22 @@ struct CommentEditorView: View {
                         alignment: .topLeading
                     )
 
-                    if let ids = account.api.myPerson?.discussionLanguageIds.value, ids.count > 1 {
-                        LanguagePickerView(api: account.api, selected: $language)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                            .padding(.horizontal, Constants.main.standardSpacing)
+                    HStack {
+                        Spacer()
+                        if let ids = account.api.myPerson?.discussionLanguageIds.value, ids.count > 1 {
+                            LanguagePickerView(api: account.api, selected: $language)
+                        }
+                        
+                        Button {
+                            newDraft()
+                        } label: {
+                            Label("New Draft", icon: .general.createDraft)
+                                .labelStyle(.embeddedEditor(color: textIsEmpty ? .themedSecondary : .themedAccent))
+                        }
+                        .disabled(textIsEmpty)
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, Constants.main.standardSpacing)
 
                     if let slurMatch {
                         FilterViolationWarning(failures: [account.host: slurMatch])
@@ -246,12 +266,6 @@ struct CommentEditorView: View {
                 }
                 
                 draftPicker
-                    .padding(Constants.main.standardSpacing)
-                    .background(.themedSecondaryGroupedBackground, in: .rect(cornerRadius: Constants.main.standardSpacing))
-                    .paletteBorder(cornerRadius: Constants.main.standardSpacing)
-                    .padding(.horizontal, Constants.main.standardSpacing)
-                
-                newDraftButton
                     .padding(Constants.main.standardSpacing)
                     .background(.themedSecondaryGroupedBackground, in: .rect(cornerRadius: Constants.main.standardSpacing))
                     .paletteBorder(cornerRadius: Constants.main.standardSpacing)
@@ -384,15 +398,6 @@ struct CommentEditorView: View {
             }
         }
     }
-    
-    @ViewBuilder
-    var newDraftButton: some View {
-        Button {
-            newDraft()
-        } label: {
-            Text("New Draft")
-                .frame(maxWidth: .infinity, alignment: .center)
-        }
-        .disabled(textIsEmpty)
-    }
 }
+
+// swiftlint:enable file_length
