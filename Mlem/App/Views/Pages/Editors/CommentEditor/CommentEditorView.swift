@@ -71,7 +71,7 @@ struct CommentEditorView: View {
         self._originalContext = .init(wrappedValue: context)
         self._resolvedContext = .init(wrappedValue: context)
         self.commentTreeTracker = commentTreeTracker
-        let userAccount = (AppState.main.firstAccount as? UserAccount)
+        let userAccount = AppState.main.firstAccount as? UserAccount
         if let userAccount {
             self._account = .init(wrappedValue: userAccount)
         } else {
@@ -109,20 +109,21 @@ struct CommentEditorView: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
-                            if let draft {
+                            if draft != nil {
                                 Menu("Close", systemImage: "xmark") {
-                                    Button("Save Draft", icon: .general.import) {
-                                        Task {
-                                            await saveDraft()
+                                    Section {
+                                        Button("Save Draft", icon: .general.import) {
+                                            Task {
+                                                await saveDraft()
+                                            }
+                                            dismiss()
                                         }
-                                        dismiss()
                                     }
-                                    Divider()
-                                    Button("Delete Draft", icon: .general.delete, role: .destructive) {
-                                        Task {
-                                            await deleteDraft(draft)
+                                    Section {
+                                        Button("Delete Draft", icon: .general.delete, role: .destructive) {
+                                            deleteDraft()
+                                            dismiss()
                                         }
-                                        dismiss()
                                     }
                                 }
                             } else {

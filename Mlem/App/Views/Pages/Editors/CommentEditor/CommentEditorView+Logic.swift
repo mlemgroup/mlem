@@ -104,10 +104,7 @@ extension CommentEditorView {
                 return
             }
             Task { @MainActor in
-                if let draft {
-                    deleteDraft(draft)
-                }
-                
+                deleteDraft()
                 textView.resignFirstResponder()
                 textView.isEditable = false
                 hapticManager.play(haptic: .success, tier: .low)
