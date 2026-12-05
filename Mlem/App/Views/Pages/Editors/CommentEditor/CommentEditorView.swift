@@ -386,10 +386,12 @@ struct CommentEditorView: View {
     
     @ViewBuilder
     var newDraftButton: some View {
-        Button("New Draft") {
+        Button {
             newDraft()
+        } label: {
+            Text("New Draft")
+                .frame(maxWidth: .infinity, alignment: .center)
         }
-        .frame(maxWidth: .infinity, alignment: .center)
         .disabled(textIsEmpty)
     }
 }
