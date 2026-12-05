@@ -16,6 +16,11 @@ final class CommentDraft: DraftProviding {
         case notStarted, resolving, succeeded, failed
     }
     
+    enum Target {
+        case comment(Comment)
+        case post(Post)
+    }
+    
     @ObservationIgnored
     @Dependency(\.persistenceRepository) private var persistenceRepository
     
@@ -29,8 +34,7 @@ final class CommentDraft: DraftProviding {
     private(set) var text: String
     
     private(set) var author: UserAccount?
-    private(set) var targetComment: Comment?
-    private(set) var targetPost: Post?
+    private(set) var target: Target?
     
     private(set) var resolved: ResolutionState = .notStarted
     
@@ -73,9 +77,9 @@ final class CommentDraft: DraftProviding {
         
         let target = try await author.api.resolve(url: targetActorId.url)
         if let comment = target as? Comment {
-            self.targetComment = comment
+            self.target = .comment(comment)
         } else if let post = target as? Post {
-            self.targetPost = post
+            self.target = .post(post)
         } else {
             assertionFailure("Target for comment draft failed to resolve to Comment or Post")
             resolved = .failed

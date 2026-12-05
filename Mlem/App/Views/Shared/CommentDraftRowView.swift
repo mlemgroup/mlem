@@ -43,15 +43,16 @@ struct CommentDraftRowView: View {
                     .id(author.actorId) // otherwise the icon doesn't update
             }
             
-            if !inline {
-                if let post = draft.targetPost {
+            if !inline, let target = draft.target {
+                switch target {
+                case let .post(post):
                     HStack(spacing: 0) {
                         Text("Post to ")
                         ExpectedView(post.community) { community in
                             FullyQualifiedLabelView(community, labelStyle: .small)
                         }
                     }
-                } else if let comment = draft.targetComment {
+                case let .comment(comment):
                     HStack(spacing: 0) {
                         Text("Reply to ")
                         ExpectedView(comment.creator) { creator in
