@@ -19,11 +19,11 @@ class DraftsTracker {
         self.commentsIndex = .init(drafts: PersistenceRepository.liveValue.loadCommentDrafts() ?? .init())
     }
     
-    public func getAvailableCommentDraftsForTarget(_ target: ActorIdentifier) -> [CommentDraft] {
+    public func getCommentDrafts(target: ActorIdentifier) -> [CommentDraft] {
         commentsIndex.retrieveByTarget(target) ?? .init()
     }
     
-    public func getMostRecentDraftForTargetAndAuthor(target: ActorIdentifier, author: ActorIdentifier) -> CommentDraft? {
+    public func getMostRecentDraft(target: ActorIdentifier, author: ActorIdentifier) -> CommentDraft? {
         commentsIndex.retrieveByTarget(target)?
             .sorted { $0.touched > $1.touched }
             .first { $0.authorActorId == author }

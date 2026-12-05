@@ -177,7 +177,7 @@ extension CommentEditorView {
     
     func deleteDraft(_ draft: CommentDraft) async {
         do {
-            try await draft.delete()
+            try draft.delete()
             if draft.draftId == self.draft?.draftId {
                 self.draft = nil
             }
@@ -190,7 +190,7 @@ extension CommentEditorView {
     func loadAvailableDrafts() {
         guard let originalContext else { return }
         availableDrafts = draftsTracker
-            .getAvailableCommentDraftsForTarget(originalContext.actorId)
+            .getCommentDrafts(target: originalContext.actorId)
             .filter { draft in
                 accountsTracker.userAccounts.contains { $0.actorId == draft.authorActorId } &&
                 self.draft?.draftId != draft.draftId

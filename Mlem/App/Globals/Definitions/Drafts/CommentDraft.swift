@@ -39,18 +39,19 @@ final class CommentDraft: DraftProviding {
         authorActorId: ActorIdentifier,
         targetActorId: ActorIdentifier,
         language: Locale.Language?,
-        text: String) async throws {
-            self.index = index
-            self.draftId = UUID()
-            self.touched = .now
-            self.authorActorId = authorActorId
-            self.targetActorId = targetActorId
-            self.language = language
-            self.text = text
-            
-            try await persistenceRepository.saveCommentDraft(self)
-            index.index(self)
-        }
+        text: String
+    ) async throws {
+        self.index = index
+        self.draftId = UUID()
+        self.touched = .now
+        self.authorActorId = authorActorId
+        self.targetActorId = targetActorId
+        self.language = language
+        self.text = text
+        
+        try await persistenceRepository.saveCommentDraft(self)
+        index.index(self)
+    }
     
     func setIndex(to newIndex: DraftsIndex<CommentDraft>) {
         guard index == nil else {

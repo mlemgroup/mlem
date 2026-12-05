@@ -84,7 +84,7 @@ struct CommentEditorView: View {
         } else {
             if let context,
                let userAccount,
-               let lastDraft = DraftsTracker.liveValue.getMostRecentDraftForTargetAndAuthor(
+               let lastDraft = DraftsTracker.liveValue.getMostRecentDraft(
                 target: context.actorId,
                 author: userAccount.actorId) {
                 self._draft = .init(wrappedValue: lastDraft)
