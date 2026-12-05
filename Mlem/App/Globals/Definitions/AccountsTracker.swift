@@ -172,6 +172,6 @@ class AccountsTracker {
     }
     
     func getUserAccountByActorId(_ actorId: ActorIdentifier) -> UserAccount? {
-        return userAccounts.first(where: { $0.actorId == actorId })
+        return userAccounts.first { $0.actorId == actorId }
     }
 }

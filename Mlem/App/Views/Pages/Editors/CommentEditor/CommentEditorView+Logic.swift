@@ -105,9 +105,7 @@ extension CommentEditorView {
             }
             Task { @MainActor in
                 if let draft {
-                    Task {
-                        await deleteDraft(draft)
-                    }
+                    deleteDraft(draft)
                 }
                 
                 textView.resignFirstResponder()
@@ -153,7 +151,8 @@ extension CommentEditorView {
                     authorActorId: account.actorId,
                     targetActorId: originalContext.actorId,
                     language: language,
-                    text: textView.text)
+                    text: textView.text
+                )
             }
         } catch {
             handleError(error)
@@ -175,12 +174,11 @@ extension CommentEditorView {
         }
     }
     
-    func deleteDraft(_ draft: CommentDraft) async {
+    func deleteDraft() {
         do {
+            guard let draft else { return }
             try draft.delete()
-            if draft.draftId == self.draft?.draftId {
-                self.draft = nil
-            }
+            self.draft = nil
             loadAvailableDrafts()
         } catch {
             handleError(error)
