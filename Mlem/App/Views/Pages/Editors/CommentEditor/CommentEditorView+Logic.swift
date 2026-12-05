@@ -184,13 +184,14 @@ extension CommentEditorView {
     
     func loadAvailableDrafts() {
         guard let originalContext else { return }
-        availableDrafts = draftsTracker
+        let availableDrafts = draftsTracker
             .getCommentDrafts(target: originalContext.actorId)
             .filter { draft in
                 accountsTracker.userAccounts.contains { $0.actorId == draft.authorActorId } &&
                 self.draft?.draftId != draft.draftId
             }
             .sorted { $0.touched > $1.touched }
+        self.availableDrafts = availableDrafts
         availableDrafts?.forEach { draft in
             if draft.resolved == .notStarted {
                 Task {
