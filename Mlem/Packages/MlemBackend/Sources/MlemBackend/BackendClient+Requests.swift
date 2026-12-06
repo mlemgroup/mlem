@@ -28,12 +28,12 @@ extension BackendClient {
         self.testflightUpdate = response.url
     }
     
-    internal func fetchFlairs(enabledOnly: Bool = true) async throws {
-        let response = try await perform(BackendListFlairsRequest(enabledOnly: enabledOnly))
+    internal func fetchBadges(enabledOnly: Bool = true) async throws {
+        let response = try await perform(BackendListBadgesRequest(enabledOnly: enabledOnly))
         
-        self.flairs = .init(developers: .init(
+        self.badges = .init(developers: .init(
             response
-                .filter { [.activeDev, .inactiveDev].contains($0.flairType) }
+                .filter { [.activeDev, .inactiveDev].contains($0.badgeType) }
                 .map(\.apId)
         ))
     }
