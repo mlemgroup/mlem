@@ -105,7 +105,7 @@ extension ZoomRecognizerCoordinator {
         case .possible:
             break
         case .began:
-            customPanStartLocation = gesture.location(in: nil)
+            customPanStartLocation = gesture.location(in: gesture.view)
             customDragMoved?(.init(uiPanGesture: gesture, startLocation: customPanStartLocation))
         case .changed:
             customDragMoved?(.init(uiPanGesture: gesture, startLocation: customPanStartLocation))

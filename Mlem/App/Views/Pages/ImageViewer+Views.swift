@@ -63,10 +63,11 @@ extension ImageViewer {
                 }
             }
         }
-        .onGeometryChange(for: CGSize.self) { proxy in
-            proxy.size
+        .onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .global)
         } action: { newValue in
-            viewerSize = newValue
+            mediaFrame = newValue
+            viewerSize = newValue.size
         }
         .offset(y: offset)
         .ignoresSafeArea()
@@ -203,6 +204,17 @@ extension ImageViewer {
         }
     }
     
+    /// Hitbox of the playback bar in the media's coordinate space, a bit thicker than the real bar
+    var playbackBarHitbox: CGRect? {
+        guard let playbackBarFrame else { return nil }
+        return .init(
+            x: playbackBarFrame.minX - mediaFrame.minX,
+            y: playbackBarFrame.maxY - mediaFrame.minY - 80,
+            width: playbackBarFrame.width,
+            height: 100
+        )
+    }
+    
     @ViewBuilder
     var playbackBar: some View {
         VStack(spacing: Constants.main.halfSpacing) {
@@ -221,6 +233,11 @@ extension ImageViewer {
                 .glassEffect()
                 .frame(maxWidth: .infinity)
                 .frame(height: 10)
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .global)
+                } action: { newValue in
+                    playbackBarFrame = newValue
+                }
                 .overlay {
                     GeometryReader { geo in
                         let width = geo.size.width - 10 // prevent circle going past end of capsule
@@ -229,16 +246,6 @@ extension ImageViewer {
                             .frame(width: 6, height: 6)
                             .padding(2)
                             .offset(x: (controlState.scrubTarget ?? controlState.playbackPosition) * width)
-                            .onAppear {
-                                // set playbackBarHitbox to be a bit thicker than the real hitbox
-                                let realHitbox = geo.frame(in: .global)
-                                playbackBarHitbox = .init(
-                                    x: realHitbox.minX,
-                                    y: realHitbox.maxY - 80,
-                                    width: realHitbox.width,
-                                    height: 100
-                                )
-                            }
                     }
                 }
                 .environment(\.colorScheme, .dark)

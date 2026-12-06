@@ -49,8 +49,9 @@ struct ImageViewer: View {
     /// Current scrubbing rate
     @State var scrubRate: CGFloat = 1
     
-    /// Hitbox of the playback bar
-    @State var playbackBarHitbox: CGRect?
+    @State var playbackBarFrame: CGRect?
+    
+    @State var mediaFrame: CGRect = .zero
     
     /// True when the image is zoomed in, false otherwise
     @State var isZoomed: Bool = false
@@ -281,15 +282,19 @@ struct ImageViewer: View {
     private func handleScrubUpdate(_ value: BridgeDragValue) {
         revealControls()
         
+        let playbackBarHitbox = playbackBarHitbox
         let onPlaybackBar: Bool = playbackBarHitbox?.contains(value.startLocation) ?? false
         
         // Track playback position when current scrub segment started to offset from.
         // If the scrub started on playback bar, we want to snap to the start location, so we set scrubStartedPlaybackPosition
         // to the value corresponding to the scrub start position
         if scrubStartedPlaybackPosition == nil {
-            scrubStartedPlaybackPosition = onPlaybackBar ?
-                value.startLocation.x / viewerSize.width :
-                controlState.playbackPosition
+            if onPlaybackBar, let playbackBarHitbox {
+                let barPosition = (value.startLocation.x - playbackBarHitbox.minX) / playbackBarHitbox.width
+                scrubStartedPlaybackPosition = barPosition.bounded(lower: 0, upper: 1)
+            } else {
+                scrubStartedPlaybackPosition = controlState.playbackPosition
+            }
         }
         
         // disable variable scrub rate if scrubbing playback bar
@@ -314,7 +319,8 @@ struct ImageViewer: View {
         // compute x translation since scrub segment began and adjust by scrub rate
         let scrubSegmentTranslation = (value.translation.width - scrubSegmentOffset) * scrubRate
         // convert translation to a percentage of scrub area
-        let scrubTargetDelta = scrubSegmentTranslation / viewerSize.width
+        let scrubAreaWidth = onPlaybackBar ? playbackBarHitbox?.width ?? viewerSize.width : viewerSize.width
+        let scrubTargetDelta = scrubSegmentTranslation / scrubAreaWidth
         let newScrubTarget = (scrubStartedPlaybackPosition + scrubTargetDelta).bounded(lower: 0, upper: 1)
         controlState.scrubTarget = newScrubTarget
     }
