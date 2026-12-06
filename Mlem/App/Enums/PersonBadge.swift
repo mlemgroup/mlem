@@ -1,5 +1,5 @@
 //
-//  UserFlair.swift
+//  PersonBadge.swift
 //  Mlem
 //
 //  Created by Sjmarf on 07/10/2023.
@@ -10,7 +10,7 @@ import MlemMiddleware
 import SwiftUI
 import Theming
 
-enum PersonFlair: Hashable {
+enum PersonBadge: Hashable {
     case admin
     case moderator
     case developer
@@ -21,7 +21,7 @@ enum PersonFlair: Hashable {
     case bannedFromCommunity
     case accountAge(Date)
     
-    // this defines the order in which flairs appear
+    // this defines the order in which badges appear
     var sortVal: Int {
         switch self {
         case .admin: 0
@@ -72,11 +72,11 @@ enum PersonFlair: Hashable {
         switch self {
         case .admin: .lemmy.administration
         case .moderator: .lemmy.moderation
-        case .op: .lemmy.opFlair
-        case .bot: .lemmy.botFlair
+        case .op: .lemmy.opBadge
+        case .bot: .lemmy.botBadge
         case .bannedFromInstance: .lemmy.bannedFromInstance
         case .bannedFromCommunity: .lemmy.bannedFromCommunity
-        case .developer: .lemmy.developerFlair
+        case .developer: .lemmy.developerBadge
         case .cakeDay: .lemmy.cakeDay
         case let .accountAge(date): AccountAgeBracket(date: date).icon
         }
@@ -129,14 +129,14 @@ private enum AccountAgeBracket: CaseIterable {
         }
     }
     
-    var icon: Icon { .lemmy.accountAgeFlair(bracket: self) }
+    var icon: Icon { .lemmy.accountAgeBadge(bracket: self) }
     
     var color: ThemedColor {
         .themedAccountAgeColor(Self.allCases.firstIndex(of: self)!)
     }
 }
 
-extension [PersonFlair] {
+extension [PersonBadge] {
     var textView: Text {
         if isEmpty {
             Text(verbatim: "")
@@ -147,9 +147,9 @@ extension [PersonFlair] {
 }
 
 private extension Icon.LemmyIcons {
-    func accountAgeFlair(bracket: AccountAgeBracket) -> Icon {
+    func accountAgeBadge(bracket: AccountAgeBracket) -> Icon {
         switch bracket {
-        case .upToOneMonth: .lemmy.newAccountFlair
+        case .upToOneMonth: .lemmy.newAccountBadge
         case .upToOneYear: .init("camera.macro")
         case .upToTwoYears: .init("tree.fill")
         case .other: .init("mountain.2.fill")

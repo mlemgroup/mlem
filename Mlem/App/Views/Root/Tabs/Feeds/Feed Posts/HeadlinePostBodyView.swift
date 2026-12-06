@@ -15,7 +15,7 @@ struct HeadlinePostBodyView: View {
     @Setting(\.post_thumbnailLocation) var thumbnailLocation
     @Setting(\.safety_blurNsfw) var blurNsfw
     
-    @ScaledMetric(relativeTo: .headline) var titleHostHeightLimit: CGFloat = 75
+    @ScaledMetric(relativeTo: .headline) var titleHostHeightLimit: CGFloat = 80
 
     let post: Post
     var requireConsistentHeight: Bool = false
@@ -79,12 +79,22 @@ struct HeadlinePostBodyView: View {
     
     @ViewBuilder
     var titleView: some View {
-        post.taggedTitle(communityContext: communityContext)
+        clippedTitleView
             .symbolVariant(.fill)
             .multilineTextAlignment(.leading)
             .foregroundStyle((post.read.value ?? false) && !isSelectedPost ? .themedSecondary : .themedPrimary)
             .font(.headline)
             .imageScale(.small)
             .fixedSize(horizontal: false, vertical: true)
+    }
+    
+    @ViewBuilder
+    var clippedTitleView: some View {
+        if requireConsistentHeight {
+            post.titleWithBadges(communityContext: communityContext)
+                .lineLimit(3)
+        } else {
+            post.titleWithBadges(communityContext: communityContext)
+        }
     }
 }
