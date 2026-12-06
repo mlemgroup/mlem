@@ -46,5 +46,6 @@ class DraftsTracker {
         return draft
     }
     
+    @available(*, deprecated, message: "Access the DraftsTracker from the environment where possible.")
     static var main: DraftsTracker = .init()
 }
