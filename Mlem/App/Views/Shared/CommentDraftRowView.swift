@@ -47,14 +47,14 @@ struct CommentDraftRowView: View {
                 switch target {
                 case let .post(post):
                     HStack(spacing: 0) {
-                        Text("Post to ")
+                        Text(String(localized: "Post to") + " ")
                         ExpectedView(post.community) { community in
                             FullyQualifiedLabelView(community, labelStyle: .small)
                         }
                     }
-                case let .comment(comment):
+                } else if let comment = draft.targetComment {
                     HStack(spacing: 0) {
-                        Text("Reply to ")
+                        Text(String(localized: "Reply to") + " ")
                         ExpectedView(comment.creator) { creator in
                             FullyQualifiedLabelView(creator, labelStyle: .small)
                         }
