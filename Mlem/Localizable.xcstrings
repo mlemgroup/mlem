@@ -5559,6 +5559,9 @@
     "Delete Current Draft" : {
 
     },
+    "Delete Draft" : {
+
+    },
     "Delete posts and comments" : {
       "localizations" : {
         "es" : {
@@ -11805,7 +11808,7 @@
         }
       }
     },
-    "Post to " : {
+    "Post to" : {
 
     },
     "Post unavailable" : {
@@ -13524,7 +13527,7 @@
         }
       }
     },
-    "Reply to " : {
+    "Reply to" : {
 
     },
     "Report" : {
@@ -13919,6 +13922,9 @@
       }
     },
     "Save Current Draft" : {
+
+    },
+    "Save Draft" : {
 
     },
     "Save Settings" : {

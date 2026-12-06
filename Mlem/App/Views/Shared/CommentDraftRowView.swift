@@ -52,7 +52,7 @@ struct CommentDraftRowView: View {
                             FullyQualifiedLabelView(community, labelStyle: .small)
                         }
                     }
-                } else if let comment = draft.targetComment {
+                case let .comment(comment):
                     HStack(spacing: 0) {
                         Text(String(localized: "Reply to") + " ")
                         ExpectedView(comment.creator) { creator in

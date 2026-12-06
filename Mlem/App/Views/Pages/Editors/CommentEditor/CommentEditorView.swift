@@ -114,7 +114,9 @@ struct CommentEditorView: View {
                             if !textIsEmpty {
                                 Menu("Close", icon: .general.close) {
                                     Section {
-                                        Button("Save Current Draft", icon: .general.import) {
+                                        Button(
+                                            availableDrafts?.isEmpty ?? false ? "Save Draft" : "Save Current Draft",
+                                            icon: .general.import) {
                                             Task {
                                                 await saveDraft()
                                             }
@@ -122,7 +124,9 @@ struct CommentEditorView: View {
                                         }
                                     }
                                     Section {
-                                        Button("Delete Current Draft", icon: .general.delete, role: .destructive) {
+                                        Button(
+                                            availableDrafts?.isEmpty ?? false ? "Delete Draft" : "Delete Current Draft",
+                                            icon: .general.delete, role: .destructive) {
                                             deleteCurrentDraft()
                                             dismiss()
                                         }
