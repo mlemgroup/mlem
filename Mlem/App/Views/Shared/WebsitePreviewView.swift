@@ -72,7 +72,7 @@ struct WebsitePreviewView: View {
                             muted: muteVideos
                         )
                     },
-                    aspectRatioBounds: .bounded(vertical: .init(width: 1, height: 1), horizontal: nil),
+                    aspectRatioBounds: .bounded(vertical: .init(width: 1, height: 1.5), horizontal: nil),
                     contentMode: .fill,
                     overlays: shouldBlur || nsfw ? [.controls, .nsfw, .error] : [.controls, .error]
                 )
