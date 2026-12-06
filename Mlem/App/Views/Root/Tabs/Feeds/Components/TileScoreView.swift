@@ -18,7 +18,7 @@ struct TileScoreView: View {
         if let saved = saved.value, let votes = votes.value {
             Group {
                 Text("""
-                    \(postTag(active: saved, icon: .lemmy.saved.representingState(active: true), color: .themedSave))\
+                    \(postBadge(active: saved, icon: .lemmy.saved.representingState(active: true), color: .themedSave))\
                     \(Text(verbatim: saved ? " " : ""))\
                     \(Text(Image(icon: voteIcon(votes))))\
                     \(Text(verbatim: " \(votes.total.abbreviated)"))

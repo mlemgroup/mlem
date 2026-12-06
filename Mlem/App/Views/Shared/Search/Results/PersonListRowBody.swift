@@ -73,7 +73,7 @@ struct PersonListRowBody<Content: View>: View {
                 )
             }
             VStack(alignment: .leading, spacing: 4) {
-                (flairs.textView + Text(title))
+                (badges.textView + Text(title))
                     .foregroundStyle(isEnabled ? .themedPrimary : .themedSecondary)
                     .lineLimit(1)
                     .imageScale(.small)
@@ -144,8 +144,8 @@ struct PersonListRowBody<Content: View>: View {
         .foregroundStyle(.themedSecondary)
     }
     
-    var flairs: [PersonFlair] {
-        person.flairs(communityContext: communityContext)
+    var badges: [PersonBadge] {
+        person.badges(communityContext: communityContext)
     }
 }
 
