@@ -71,9 +71,18 @@ struct DeveloperSettingsView: View {
                     handleError(ApiClientError.noEntityFound, silent: true)
                 }
             }
+            
             Button(String("Reset Settings State")) {
                 do {
                     try persistenceRepository.deleteAllSystemSettings()
+                } catch {
+                    handleError(error)
+                }
+            }
+            
+            Button("Clear Persisted Drafts") {
+                do {
+                    try persistenceRepository.deleteAllDrafts()
                 } catch {
                     handleError(error)
                 }
