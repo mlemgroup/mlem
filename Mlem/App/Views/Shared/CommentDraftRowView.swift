@@ -10,8 +10,8 @@ import MlemMiddleware
 import Dependencies
 
 struct CommentDraftRowView: View {
-    @Dependency(\.draftsTracker) var draftsTracker
     
+    @Environment(DraftsTracker.self) var draftsTracker
     @Environment(AppState.self) var appState
     
     @State var draft: CommentDraft

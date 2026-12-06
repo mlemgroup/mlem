@@ -21,11 +21,10 @@ import Combine
 struct CommentEditorView: View {
     private let log: Logger = .mlemLogger()
     
-    @Dependency(\.draftsTracker) var draftsTracker
-    
     @Environment(AppState.self) var appState
     @Environment(HapticManager.self) var hapticManager
     @Environment(NavigationLayer.self) var navigation
+    @Environment(DraftsTracker.self) var draftsTracker
     @Environment(\.dismiss) var dismiss
     
     @Setting(\.person_showAvatar) private var showPersonAvatar
@@ -86,7 +85,7 @@ struct CommentEditorView: View {
         } else {
             if let context,
                let userAccount,
-               let lastDraft = DraftsTracker.liveValue.getMostRecentDraft(
+               let lastDraft = DraftsTracker.main.getMostRecentDraft(
                 target: context.actorId,
                 author: userAccount.actorId) {
                 self._draft = .init(wrappedValue: lastDraft)

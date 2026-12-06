@@ -10,7 +10,9 @@ import Dependencies
 import MlemMiddleware
 import Foundation
 
+@Observable
 class DraftsTracker {
+    @ObservationIgnored
     @Dependency(\.persistenceRepository) private var persistenceRepository
     
     private let commentsIndex: DraftsIndex<CommentDraft>
@@ -43,4 +45,6 @@ class DraftsTracker {
             text: text)
         return draft
     }
+    
+    static var main: DraftsTracker = .init()
 }
