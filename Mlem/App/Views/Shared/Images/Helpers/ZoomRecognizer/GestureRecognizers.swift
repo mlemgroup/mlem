@@ -67,6 +67,7 @@ class DoubleTapGestureRecognizer: UITapGestureRecognizer {
 class PanningPinchRecognizer: UIPinchGestureRecognizer {
     @Binding var zoomScale: CGFloat
     var panOffset: CGSize = .zero
+    weak var coordinateView: UIView?
     
     init(target: Any?, action: Selector?, zoomScale: Binding<CGFloat>) {
         _zoomScale = zoomScale
@@ -82,13 +83,13 @@ class PanningPinchRecognizer: UIPinchGestureRecognizer {
     
     private func translation(of touches: Set<UITouch>) -> CGSize {
         var averageLocation: CGPoint = touches.reduce(into: .zero) { result, touch in
-            result += touch.location(in: view)
+            result += touch.location(in: coordinateView ?? view)
         }
         averageLocation.x /= CGFloat(touches.count)
         averageLocation.y /= CGFloat(touches.count)
         
         var previousLocation: CGPoint = touches.reduce(into: .zero) { result, touch in
-            result += touch.previousLocation(in: view)
+            result += touch.previousLocation(in: coordinateView ?? view)
         }
         previousLocation.x /= CGFloat(touches.count)
         previousLocation.y /= CGFloat(touches.count)

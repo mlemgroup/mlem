@@ -48,6 +48,8 @@ class ZoomRecognizerCoordinator: NSObject, UIGestureRecognizerDelegate {
     
     var panType: PanType = .none
     
+    weak var coordinateView: UIView?
+    
     var customPanStartLocation: CGPoint?
     
     var tapShouldResetZoom: Bool {
@@ -89,7 +91,7 @@ class ZoomRecognizerCoordinator: NSObject, UIGestureRecognizerDelegate {
         case .possible:
             break
         case .began:
-            guard let view = gesture.view else {
+            guard let view = coordinateView ?? gesture.view else {
                 assertionFailure("No view")
                 return
             }
@@ -123,7 +125,7 @@ class ZoomRecognizerCoordinator: NSObject, UIGestureRecognizerDelegate {
     
     @objc
     func handleDoubleTap(gesture: UITapGestureRecognizer) {
-        guard let view = gesture.view else {
+        guard let view = coordinateView ?? gesture.view else {
             assertionFailure("No view")
             return
         }
@@ -164,7 +166,7 @@ class ZoomRecognizerCoordinator: NSObject, UIGestureRecognizerDelegate {
     
     @objc
     func handleSingleTap(gesture: MomentumResetTapGestureRecognizer) {
-        initializeBounds(view: gesture.view)
+        initializeBounds(view: coordinateView ?? gesture.view)
         
         guard let bounds else {
             assertionFailure("No bounds")

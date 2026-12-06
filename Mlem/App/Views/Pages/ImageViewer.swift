@@ -14,12 +14,12 @@ struct ImageViewer: View {
     @Environment(\.colorScheme) var colorScheme
     @Setting(\.dev_developerMode) var developerMode
     @Setting(\.a11y_zoomSliderLocation) var zoomSliderLocation
+    @Environment(\.toolbarVerticalEdge_) var toolbarVerticalEdge
     
     let url: URL
     
     let duration: CGFloat = 0.25
-    let maxControlOffset: CGFloat = 50
-    let screenHeight: CGFloat = UIScreen.main.bounds.height
+    @State var viewerSize: CGSize = .zero
     
     @State var controlState: MediaControlState
 
@@ -49,8 +49,9 @@ struct ImageViewer: View {
     /// Current scrubbing rate
     @State var scrubRate: CGFloat = 1
     
-    /// Hitbox of the playback bar
-    @State var playbackBarHitbox: CGRect?
+    @State var playbackBarFrame: CGRect?
+    
+    @State var mediaFrame: CGRect = .zero
     
     /// True when the image is zoomed in, false otherwise
     @State var isZoomed: Bool = false
@@ -58,17 +59,16 @@ struct ImageViewer: View {
     /// True when dimissal is in progress, false otherwise
     @State var isDismissing: Bool = false
     
+    @State var barsHiddenForDrag: Bool = false
+    
+    @State var barBottomInset: CGFloat = 0
+    @State var deviceBottomInset: CGFloat = 0
+    
     /// Vertical offset of the viewer
     @State var offset: CGFloat = 0
     
     /// Opacity of the viewer
     @State var opacity: CGFloat = 0
-    
-    /// Vertical offset for the control overlay
-    @State var controlOffset: CGFloat = 0
-    
-    /// Opacity for the control overlay
-    @State var controlOpacity: CGFloat = 1
     
     /// When true, enables tapping to show/hide controls
     @State var enableControlTap: Bool = true
@@ -81,16 +81,16 @@ struct ImageViewer: View {
     @State var devToolsShown: Bool = false
     
     /// Whether the controls are currently visible
-    var controlsShown: Bool { controlOpacity > 0 }
+    @State var controlsShown: Bool
     
-    init(url: URL) {
+    init(url: URL, mediaTracker: MediaTracker) {
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
         components.queryItems = components.queryItems?.filter { $0.name != "thumbnail" }
-        self.controlOpacity = Settings.get(\.imageViewer_showControls) == .immediately ? 1 : 0
+        self.controlsShown = Settings.get(\.imageViewer_showControls) == .immediately
         let url = components.url!
         
         self.url = url
-        self.controlState = MediaTracker.main.controlState(for: url) {
+        self.controlState = mediaTracker.controlState(for: url) {
             .init(
                 url: url,
                 blurred: false,
@@ -102,36 +102,32 @@ struct ImageViewer: View {
     }
     
     var body: some View {
-        ZoomableImageView(
-            url: url,
-            controlState: controlState,
-            scale: $zoomScale,
-            offset: $zoomOffset,
-            customDragMoved: dragMoved,
-            customDragEnded: dragEnded
-        ) {
-            if enableControlTap, (showControls != .never) || controlState.animationAvailable {
-                if controlsShown {
-                    hideControls()
-                } else {
-                    showControls()
-                }
-            }
+        NavigationStack {
+            content
+                .toolbar { toolbarContent }
+                .containerBackground(.clear, for: .navigation)
         }
-        .offset(y: offset)
-        .background(.black)
-        .overlay(controlOverlay)
+        .blur(radius: barsShown ? 0 : 6)
+        .opacity(barsShown ? 1 : 0)
+        .allowsHitTesting(barsShown)
+        .background { media }
         .overlay(alignment: .topLeading) {
             if showZoomIndicator {
                 scaleDisplay
             }
         }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.safeAreaInsets.bottom
+        } action: { newValue in
+            deviceBottomInset = newValue
+        }
+        .environment(\.colorScheme, .dark)
         .opacity(opacity)
         .onChange(of: isZoomed) {
             if isZoomed {
-                hideControls(withSlide: true)
+                hideControls()
             } else if showControls == .immediately {
-                showControls(withSlide: true)
+                revealControls()
             }
         }
         .onAppear {
@@ -180,7 +176,14 @@ struct ImageViewer: View {
                 handleScrubUpdate(value)
             }
         } else if !isDismissing {
-            handleOffsetUpdate(value.translation.height)
+            if barsHiddenForDrag {
+                handleOffsetUpdate(value.translation.height)
+            } else {
+                withAnimation(.easeOut(duration: duration)) {
+                    barsHiddenForDrag = true
+                    handleOffsetUpdate(value.translation.height)
+                }
+            }
         }
     }
     
@@ -203,26 +206,29 @@ struct ImageViewer: View {
         } else {
             // dismiss swipe ended: choose whether to dismiss or reset
             if abs(offset) > CGFloat(dismissThreshold) * 10 {
-                swipeDismiss(finalOffset: offset > 0 ? screenHeight : -screenHeight)
+                swipeDismiss(finalOffset: offset > 0 ? viewerSize.height : -viewerSize.height)
             } else {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     enableControlTap = true
                 }
                 animateOffsetUpdate(0)
+                withAnimation(.easeIn(duration: duration)) {
+                    barsHiddenForDrag = false
+                }
             }
         }
     }
     
     func fadeDismiss() {
-        isDismissing = true
         animateOpacityUpdate(0) {
             withoutAnimation {
+                isDismissing = true
                 dismiss()
             }
         }
     }
     
-    private func swipeDismiss(finalOffset: CGFloat = UIScreen.main.bounds.height) {
+    private func swipeDismiss(finalOffset: CGFloat) {
         isDismissing = true
         animateOffsetUpdate(finalOffset) {
             withoutAnimation {
@@ -231,26 +237,18 @@ struct ImageViewer: View {
         }
     }
     
-    func hideControls(withSlide: Bool = false) {
+    func hideControls() {
         withAnimation(.easeOut(duration: duration)) {
-            if withSlide {
-                controlOffset = maxControlOffset
-            }
-            controlOpacity = 0
+            controlsShown = false
         }
     }
     
     /// Returns controls to a visible state
-    func showControls(withSlide: Bool = false) {
+    func revealControls() {
         guard !controlsShown else { return }
         
-        controlOffset = withSlide ? maxControlOffset : 0
-        
         withAnimation(.easeIn(duration: duration)) {
-            controlOpacity = 1
-            if withSlide {
-                controlOffset = 0
-            }
+            controlsShown = true
         }
     }
     
@@ -280,32 +278,31 @@ struct ImageViewer: View {
         }
     }
     
-    /// Updates offset, controlOffset, and opacity to match the given raw offset˜
+    /// Updates offset and opacity to match the given raw offset
     /// - Parameter newOffset: raw offset to update for
     private func handleOffsetUpdate(_ newOffset: CGFloat) {
-        let absOffset = abs(newOffset)
         offset = newOffset
-        if controlsShown {
-            controlOffset = absOffset / 3
-            controlOpacity = 1.0 - (controlOffset / maxControlOffset)
-        }
-        opacity = 1.0 - (absOffset / screenHeight)
+        opacity = 1.0 - (abs(newOffset) / viewerSize.height)
     }
     
     /// Responds to scrub updates
     /// - Parameter value: latest scrub gesture value
     private func handleScrubUpdate(_ value: BridgeDragValue) {
-        showControls()
+        revealControls()
         
+        let playbackBarHitbox = playbackBarHitbox
         let onPlaybackBar: Bool = playbackBarHitbox?.contains(value.startLocation) ?? false
         
         // Track playback position when current scrub segment started to offset from.
         // If the scrub started on playback bar, we want to snap to the start location, so we set scrubStartedPlaybackPosition
         // to the value corresponding to the scrub start position
         if scrubStartedPlaybackPosition == nil {
-            scrubStartedPlaybackPosition = onPlaybackBar ?
-                value.startLocation.x / UIScreen.main.bounds.width :
-                controlState.playbackPosition
+            if onPlaybackBar, let playbackBarHitbox {
+                let barPosition = (value.startLocation.x - playbackBarHitbox.minX) / playbackBarHitbox.width
+                scrubStartedPlaybackPosition = barPosition.bounded(lower: 0, upper: 1)
+            } else {
+                scrubStartedPlaybackPosition = controlState.playbackPosition
+            }
         }
         
         // disable variable scrub rate if scrubbing playback bar
@@ -330,7 +327,8 @@ struct ImageViewer: View {
         // compute x translation since scrub segment began and adjust by scrub rate
         let scrubSegmentTranslation = (value.translation.width - scrubSegmentOffset) * scrubRate
         // convert translation to a percentage of scrub area
-        let scrubTargetDelta = scrubSegmentTranslation / UIScreen.main.bounds.width
+        let scrubAreaWidth = onPlaybackBar ? playbackBarHitbox?.width ?? viewerSize.width : viewerSize.width
+        let scrubTargetDelta = scrubSegmentTranslation / scrubAreaWidth
         let newScrubTarget = (scrubStartedPlaybackPosition + scrubTargetDelta).bounded(lower: 0, upper: 1)
         controlState.scrubTarget = newScrubTarget
     }
@@ -339,5 +337,15 @@ struct ImageViewer: View {
         if let fileUrl = await downloadImageToFileSystem(url: url) {
             quickLookUrl = fileUrl
         }
+    }
+}
+
+struct ImageViewerPage: View {
+    @Environment(MediaTracker.self) var mediaTracker
+    
+    let url: URL
+    
+    var body: some View {
+        ImageViewer(url: url, mediaTracker: mediaTracker)
     }
 }
