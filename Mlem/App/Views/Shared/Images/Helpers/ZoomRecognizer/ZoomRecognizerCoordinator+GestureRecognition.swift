@@ -37,6 +37,17 @@ extension ZoomRecognizerCoordinator {
         return false
     }
     
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        var view = touch.view
+        while let current = view {
+            if current is UIControl || current is UINavigationBar || current is UIToolbar {
+                return false
+            }
+            view = current.superview
+        }
+        return true
+    }
+    
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if let doubleTap = gestureRecognizer as? DoubleTapGestureRecognizer {
             return doubleTap.isBlocked != true

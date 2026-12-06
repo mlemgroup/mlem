@@ -11,36 +11,25 @@ import Icons
 extension ImageViewer {
     @ViewBuilder
     var content: some View {
-        ZStack {
-            media
+        VStack {
+            Spacer()
         }
-        .overlay(alignment: .topLeading) {
-            if showZoomIndicator {
-                scaleDisplay
-            }
-        }
-        .onGeometryChange(for: EdgeInsets.self) { proxy in
-            proxy.safeAreaInsets
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.safeAreaInsets.bottom
         } action: { newValue in
-            if barsShown {
-                barSafeAreaInsets = newValue
-            }
+            barBottomInset = newValue
         }
         .overlay(alignment: .topTrailing) {
             if developerMode, devToolsShown {
                 devToolsPanel
-                    .padding(.top, barSafeAreaInsets.top)
                     .padding(.horizontal, Constants.main.standardSpacing)
-                    .opacity(barsShown ? 1 : 0)
-                    .ignoresSafeArea(edges: .top)
             }
         }
         .overlay(alignment: .bottom) {
             if controlState.animationAvailable {
                 playbackBar
-                    .padding(.bottom, barSafeAreaInsets.bottom + playbackBarBottomPadding)
-                    .opacity(barsShown ? 1 : 0)
-                    .ignoresSafeArea(edges: .bottom)
+                    .padding(.bottom, playbackBarBottomPadding)
             }
         }
     }
@@ -76,7 +65,7 @@ extension ImageViewer {
     
     var playbackBarBottomPadding: CGFloat {
         guard toolbarVerticalEdge == nil else { return Constants.main.standardSpacing }
-        let barOverhang = deviceBottomInset + Constants.main.barIconHitbox - barSafeAreaInsets.bottom
+        let barOverhang = deviceBottomInset + Constants.main.barIconHitbox - barBottomInset
         return Constants.main.standardSpacing + max(barOverhang, 0)
     }
     

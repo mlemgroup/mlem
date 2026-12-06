@@ -61,7 +61,7 @@ struct ImageViewer: View {
     
     @State var barsHiddenForDrag: Bool = false
     
-    @State var barSafeAreaInsets: EdgeInsets = .init()
+    @State var barBottomInset: CGFloat = 0
     @State var deviceBottomInset: CGFloat = 0
     
     /// Vertical offset of the viewer
@@ -105,8 +105,16 @@ struct ImageViewer: View {
         NavigationStack {
             content
                 .toolbar { toolbarContent }
-                .toolbarVisibility(barsShown ? .visible : .hidden, for: .navigationBar, .bottomBar)
                 .containerBackground(.clear, for: .navigation)
+        }
+        .blur(radius: barsShown ? 0 : 6)
+        .opacity(barsShown ? 1 : 0)
+        .allowsHitTesting(barsShown)
+        .background { media }
+        .overlay(alignment: .topLeading) {
+            if showZoomIndicator {
+                scaleDisplay
+            }
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.safeAreaInsets.bottom
@@ -212,9 +220,9 @@ struct ImageViewer: View {
     }
     
     func fadeDismiss() {
-        isDismissing = true
         animateOpacityUpdate(0) {
             withoutAnimation {
+                isDismissing = true
                 dismiss()
             }
         }
