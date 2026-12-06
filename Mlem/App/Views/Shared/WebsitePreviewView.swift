@@ -76,21 +76,18 @@ struct WebsitePreviewView: View {
                     contentMode: .fill,
                     overlays: shouldBlur || nsfw ? [.controls, .nsfw, .error] : [.controls, .error]
                 )
-                .overlay(alignment: .bottomLeading) {
-                    LinkHostView(link: link, withCapsule: true)
-                        .padding(Constants.main.halfSpacing)
-                }
-            } else {
-                LinkHostView(link: link, withCapsule: false)
-                    .padding([.horizontal, .top], Constants.main.standardSpacing)
+            }             
+
+            VStack(alignment: .leading, spacing: Constants.main.halfSpacing) {
+                Text(link.label)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.themedPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                LinkHostView(link: link)
             }
-            
-            Text(link.label)
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .padding(Constants.main.standardSpacing)
-                .foregroundStyle(.themedPrimary)
-                .fixedSize(horizontal: false, vertical: true)
+            .padding(Constants.main.standardSpacing)
         }
     }
 }
