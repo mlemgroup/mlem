@@ -44,7 +44,7 @@ extension ImageViewer {
             customDragMoved: dragMoved,
             customDragEnded: dragEnded
         ) {
-            if enableControlTap, (showControls != .never) || controlState.animationAvailable {
+            if enableControlTap, !mediaFailed, (showControls != .never) || controlState.animationAvailable {
                 if controlsShown {
                     hideControls()
                 } else {
@@ -60,13 +60,27 @@ extension ImageViewer {
         }
         .offset(y: offset)
         .ignoresSafeArea()
-        .background(.black)
+        .onChange(of: mediaFailed) {
+            if mediaFailed {
+                revealControls()
+            }
+        }
     }
     
     var playbackBarBottomPadding: CGFloat {
         guard toolbarVerticalEdge == nil else { return Constants.main.standardSpacing }
         let barOverhang = deviceBottomInset + Constants.main.barIconHitbox - barBottomInset
         return Constants.main.standardSpacing + max(barOverhang, 0)
+    }
+    
+    var mediaFailed: Bool {
+        controlState.loading == .failed || controlState.loading == .proxyFailed
+    }
+    
+    func showQuickLook(url: URL) async {
+        if let fileUrl = await downloadImageToFileSystem(url: url) {
+            quickLookUrl = fileUrl
+        }
     }
     
     // MARK: Toolbar

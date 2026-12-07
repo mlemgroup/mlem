@@ -102,15 +102,19 @@ struct ImageViewer: View {
     }
     
     var body: some View {
-        NavigationStack {
-            content
-                .toolbar { toolbarContent }
-                .containerBackground(.clear, for: .navigation)
+        ZStack {
+            media
+                .zIndex(mediaFailed ? 1 : 0)
+            NavigationStack {
+                content
+                    .toolbar { toolbarContent }
+                    .containerBackground(.clear, for: .navigation)
+            }
+            .blur(radius: barsShown ? 0 : 6)
+            .opacity(barsShown ? 1 : 0)
+            .allowsHitTesting(barsShown)
         }
-        .blur(radius: barsShown ? 0 : 6)
-        .opacity(barsShown ? 1 : 0)
-        .allowsHitTesting(barsShown)
-        .background { media }
+        .background(.black)
         .overlay(alignment: .topLeading) {
             if showZoomIndicator {
                 scaleDisplay
@@ -331,12 +335,6 @@ struct ImageViewer: View {
         let scrubTargetDelta = scrubSegmentTranslation / scrubAreaWidth
         let newScrubTarget = (scrubStartedPlaybackPosition + scrubTargetDelta).bounded(lower: 0, upper: 1)
         controlState.scrubTarget = newScrubTarget
-    }
-    
-    func showQuickLook(url: URL) async {
-        if let fileUrl = await downloadImageToFileSystem(url: url) {
-            quickLookUrl = fileUrl
-        }
     }
 }
 

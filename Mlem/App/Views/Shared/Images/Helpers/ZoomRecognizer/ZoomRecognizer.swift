@@ -115,6 +115,7 @@ final class GestureHostView: UIView {
                 root.addGestureRecognizer($0)
             }
             host = root
+            isUserInteractionEnabled = false
         } else {
             hostedRecognizers.forEach {
                 host?.removeGestureRecognizer($0)
@@ -122,6 +123,7 @@ final class GestureHostView: UIView {
             }
             hostedRecognizers = []
             host = nil
+            isUserInteractionEnabled = true
         }
     }
     
