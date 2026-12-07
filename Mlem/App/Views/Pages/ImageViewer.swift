@@ -61,6 +61,7 @@ struct ImageViewer: View {
     
     @State var barsHiddenForDrag: Bool = false
     
+    @State var barTopInset: CGFloat = 0
     @State var barBottomInset: CGFloat = 0
     @State var deviceBottomInset: CGFloat = 0
     

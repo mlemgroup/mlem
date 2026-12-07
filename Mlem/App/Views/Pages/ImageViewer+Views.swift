@@ -15,10 +15,11 @@ extension ImageViewer {
             Spacer()
         }
         .frame(maxWidth: .infinity)
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.safeAreaInsets.bottom
+        .onGeometryChange(for: EdgeInsets.self) { proxy in
+            proxy.safeAreaInsets
         } action: { newValue in
-            barBottomInset = newValue
+            barTopInset = newValue.top
+            barBottomInset = newValue.bottom
         }
         .overlay(alignment: .topTrailing) {
             if developerMode, devToolsShown {
@@ -307,14 +308,29 @@ extension ImageViewer {
     
     // MARK: Zoom and Scale
     
+    var scaleDisplayTopPadding: CGFloat {
+        guard toolbarVerticalEdge == nil else { return barTopInset }
+        return max(barTopInset - Constants.main.toolbarButtonSize - Constants.main.standardSpacing, 0)
+    }
+    
     @ViewBuilder
     var scaleDisplay: some View {
         Text(String(format: "%.1fx", scaleDisplayValue))
-            .padding(Constants.main.standardSpacing)
-            .padding(.horizontal, Constants.main.halfSpacing)
+            .monospacedDigit()
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, Constants.main.standardSpacing + Constants.main.halfSpacing)
+            .frame(minHeight: Constants.main.toolbarButtonSize)
             .glassEffect()
             .environment(\.colorScheme, .dark)
-            .padding(.leading, Constants.main.standardSpacing)
+            .padding(.horizontal)
+            .padding(.top, scaleDisplayTopPadding)
+            .frame(
+                maxWidth: .infinity,
+                maxHeight: .infinity,
+                alignment: toolbarVerticalEdge == .leading ? .topTrailing : .topLeading
+            )
+            .ignoresSafeArea(edges: .top)
             .opacity(scaleDisplayShown ? 1 : 0)
     }
     
