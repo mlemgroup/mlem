@@ -49,6 +49,7 @@ struct SearchView: View {
     @Setting(\.comment_compact) var compactComments
     
     @State var isSearching: Bool = false
+    @FocusState private var searchFieldIsFocused: Bool
     @State var query: String = ""
 
     // Separate state var to avoid unnecessary view updates
@@ -100,6 +101,7 @@ struct SearchView: View {
                 placement: .toolbarPrincipal,
                 prompt: prompt
             )
+            .searchFocused($searchFieldIsFocused)
             .autocorrectionDisabled(!selectedTab.shouldAutocorrect)
             .onSubmit(of: .search) {
                 if selectedTab == .posts || selectedTab == .comments {
@@ -178,7 +180,10 @@ struct SearchView: View {
     
     @ViewBuilder
     var content: some View {
-        FancyScrollView(scrollToTopTrigger: $resultsScrollToTopTrigger) { isSearching = true } content: {
+        FancyScrollView(scrollToTopTrigger: $resultsScrollToTopTrigger) {
+            isSearching = true
+            searchFieldIsFocused = true
+        } content: {
             VStack(alignment: .leading, spacing: 0) {
                 if page != .home, searchBarMode == .compact {
                     tabView

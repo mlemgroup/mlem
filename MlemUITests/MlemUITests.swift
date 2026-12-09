@@ -29,6 +29,31 @@ class MlemUITests: XCTestCase {
         // Use XCTAssert and related functions to verify your tests produce the correct results.
     }
 
+    func testSearchTabReselectionFocusesSearchField() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let searchTab = app.tabBars.buttons["Search"]
+        XCTAssertTrue(searchTab.waitForExistence(timeout: 5))
+        searchTab.tap()
+        searchTab.tap()
+
+        let field = app.searchFields.firstMatch
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+        app.typeText("mlem")
+        XCTAssertEqual(field.value as? String, "mlem")
+
+        app.typeText("\n")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "mlem")
+
+        searchTab.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+        app.typeText("s")
+        XCTAssertEqual(field.value as? String, "mlems")
+    }
+
     func testLaunchPerformance() throws {
         if #available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 7.0, *) {
             // This measures how long it takes to launch your application.
