@@ -410,15 +410,15 @@ internal extension LemmyConnection {
         let response = try await performingForEndpoint { endpoint in
             var discussionLanguages = discussionLanguages
             if endpoint == .v4, let discussionLanguages_ = discussionLanguages {
-                // Mlem expects passing discussionLanguages = [] to enable all languages.
+                // Mlem expects discussionLanguages = [] to enable all languages.
                 //
                 // On Lemmy 0.19, removing the "undetermined" discussion language isn't possible.
                 // Despite the warning in the official UI, if you omit it from this request, the backend adds it back:
                 //
                 // https://github.com/LemmyNet/lemmy/blob/0.19.21/crates/db_schema/src/impls/actor_language.rs#L72-L80
                 //
-                // If the user has ONLY the undetermined discussion langauge enabled, Lemmy 0.19 treates this as enabling
-                // *all* languages.
+                // If the user has ONLY the undetermined discussion language enabled, Lemmy 0.19 treates this as enabling
+                // *all* languages. So, Mlem's expected behaviour is satisfied on Lemmy 0.19.
                 //
                 // ----------
                 //
