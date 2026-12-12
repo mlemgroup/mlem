@@ -80,7 +80,7 @@ struct DeveloperSettingsView: View {
                 }
             }
             
-            Button("Clear Persisted Drafts") {
+            Button(String("Clear Persisted Drafts")) {
                 do {
                     try persistenceRepository.deleteAllDrafts()
                 } catch {
