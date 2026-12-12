@@ -58,7 +58,7 @@ private enum DiskAccess {
         try Data(contentsOf: path, options: .mappedIfSafe)
     }
     
-    /// Loads all regular files at the given  path. Requires path to be a directory. Does not recurse.
+    /// Loads all regular files at the given path. Requires path to be a directory. Does not recurse.
     static func loadAll(from path: URL) throws -> [Data] {
         if let enumerator = FileManager.default.enumerator(
             at: path,
