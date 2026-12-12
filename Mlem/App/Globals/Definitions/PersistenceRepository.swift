@@ -223,14 +223,6 @@ class PersistenceRepository {
         loadAll(CommentDraft.self, from: PersistencePath.commentDrafts)
     }
     
-//    func saveCommentDraftsIndex(_ value: DraftsIndex<CommentDraft>) async throws {
-//        try await save(value, to: PersistencePath.commentDrafts)
-//    }
-//    
-//    func loadCommentDraftsIndex() -> DraftsIndex<CommentDraft>? {
-//        load(DraftsIndex.self, from: PersistencePath.commentDrafts)
-//    }
-    
     func deleteAllDrafts() throws {
         try FileManager.default.removeItem(at: PersistencePath.commentDrafts)
     }
