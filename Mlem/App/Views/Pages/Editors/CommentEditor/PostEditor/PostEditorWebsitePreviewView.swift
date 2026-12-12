@@ -62,7 +62,7 @@ struct PostEditorWebsitePreviewView: View {
         HStack {
             VStack(alignment: .leading, spacing: 5) {
                 if showLinkHost {
-                    LinkHostView(link: link, withCapsule: false)
+                    LinkHostView(link: link)
                         .padding([.horizontal, .top], Constants.main.standardSpacing)
                 }
                 titleView
@@ -103,7 +103,7 @@ struct PostEditorWebsitePreviewView: View {
             overlays: shouldBlur ? [.controls, .nsfw, .error] : [.controls, .error]
         )
         .overlay(alignment: .bottomLeading) {
-            LinkHostView(link: link, withCapsule: true)
+            LinkHostView(link: link)
                 .padding(Constants.main.halfSpacing)
         }
         .overlay(alignment: .topLeading) {
