@@ -57,7 +57,7 @@ struct ModlogEntryView: View {
     var headerText: LocalizedStringKey {
         if let moderator = entry.moderator {
             let userText = moderator.nameTextView(
-                showFlairs: true,
+                showBadges: true,
                 showInstance: true,
                 communityContext: targetCommunity ?? entry.type.community,
                 font: .footnote,
@@ -123,7 +123,7 @@ struct ModlogEntryView: View {
         if let person {
             VStack(alignment: .leading, spacing: Constants.main.standardSpacing) {
                 let userText = person.nameTextView(
-                    showFlairs: true,
+                    showBadges: true,
                     showInstance: true,
                     communityContext: targetCommunity ?? community,
                     font: .subheadline,
@@ -132,7 +132,7 @@ struct ModlogEntryView: View {
                 let targetText: Text
                 if let community {
                     targetText = community.nameTextView(
-                        showFlairs: true,
+                        showBadges: true,
                         showInstance: true,
                         font: .subheadline,
                         palette: palette
@@ -171,14 +171,14 @@ struct ModlogEntryView: View {
         if let person {
             VStack(alignment: .leading, spacing: Constants.main.standardSpacing) {
                 let userText = person.nameTextView(
-                    showFlairs: true,
+                    showBadges: true,
                     showInstance: true,
                     communityContext: targetCommunity ?? community,
                     font: .subheadline,
                     palette: palette
                 )
                 let communityText = community.nameTextView(
-                    showFlairs: true,
+                    showBadges: true,
                     showInstance: true,
                     font: .subheadline,
                     palette: palette
@@ -207,7 +207,7 @@ struct ModlogEntryView: View {
         if let person {
             VStack(alignment: .leading, spacing: Constants.main.standardSpacing) {
                 let userText = person.nameTextView(
-                    showFlairs: true,
+                    showBadges: true,
                     showInstance: true,
                     communityContext: targetCommunity ?? community,
                     font: .subheadline,
@@ -215,7 +215,7 @@ struct ModlogEntryView: View {
                 )
                 if let community {
                     let communityText = community.nameTextView(
-                        showFlairs: true,
+                        showBadges: true,
                         showInstance: true,
                         font: .subheadline,
                         palette: palette

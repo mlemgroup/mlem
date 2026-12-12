@@ -128,7 +128,7 @@ struct CompactPostView: View {
     
     @ViewBuilder
     var titleView: some View {
-        post.taggedTitle(communityContext: communityContext)
+        post.titleWithBadges(communityContext: communityContext)
             .symbolVariant(.fill)
             .multilineTextAlignment(.leading)
             .imageScale(.small)

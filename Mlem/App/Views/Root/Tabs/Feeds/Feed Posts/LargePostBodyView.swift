@@ -20,7 +20,7 @@ struct LargePostBodyView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.main.standardSpacing) {
-            post.taggedTitle(communityContext: communityContext)
+            post.titleWithBadges(communityContext: communityContext)
                 .foregroundStyle(
                     (post.read.value ?? false && !isPostPage && !isSelectedPost)
                         ? .themedSecondary : .themedPrimary

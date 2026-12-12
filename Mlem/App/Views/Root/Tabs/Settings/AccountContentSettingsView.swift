@@ -50,7 +50,7 @@ struct AccountContentSettingsView: View {
                 Text("Show content flagged as Not Safe For Work.")
             }
             Section {
-                Toggle("Show Bot Accounts", icon: .lemmy.botFlair, isOn: $showBotAccounts)
+                Toggle("Show Bot Accounts", icon: .lemmy.botBadge, isOn: $showBotAccounts)
                     .onChange(of: showBotAccounts) {
                         Task {
                             do {
