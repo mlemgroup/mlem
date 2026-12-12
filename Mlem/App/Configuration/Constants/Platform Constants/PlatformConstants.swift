@@ -35,4 +35,5 @@ struct PlatformConstants {
     let barIconSize: CGFloat
     let barIconCornerRadius: CGFloat
     let barIconHitbox: CGFloat
+    let toolbarButtonSize: CGFloat
 }

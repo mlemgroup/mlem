@@ -29,6 +29,7 @@ extension PlatformConstants {
         settingsIconSize: 28,
         barIconSize: 15.5,
         barIconCornerRadius: 4,
-        barIconHitbox: 44
+        barIconHitbox: 44,
+        toolbarButtonSize: 48
     )
 }
