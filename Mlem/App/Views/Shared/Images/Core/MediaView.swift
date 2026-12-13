@@ -151,6 +151,9 @@ struct MediaView: View {
                     mediaTracker.addAlias(for: url, controlState: controlState)
                 }
             }
+            .onChange(of: loader.loading, initial: true) {
+                controlState.loading = loader.loading
+            }
             .onChange(of: loader.mediaType?.isAnimated, initial: true) {
                 controlState.animationAvailable = loader.mediaType?.isAnimated ?? false
             }
