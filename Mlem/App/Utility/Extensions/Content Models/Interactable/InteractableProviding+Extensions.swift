@@ -25,8 +25,8 @@ extension InteractableProviding {
         return nil
     }
     
-    func contextualFlairs() -> Set<PersonFlair> {
-        var output: Set<PersonFlair> = []
+    func contextualBadges() -> Set<PersonBadge> {
+        var output: Set<PersonBadge> = []
         if creatorIsAdmin.value ?? false {
             output.insert(.admin)
         }

@@ -30,6 +30,7 @@ enum PersistencePath {
     static var instanceMetadata = root.appendingPathComponent("Instance Metadata", conformingTo: .json)
     static var pinnedSortTypes = root.appendingPathComponent("Sort Settings", conformingTo: .json)
     static var systemSettings = root.appendingPathComponent("System Settings", conformingTo: .directory)
+    static var commentDrafts = root.appendingPathComponent("Comment Drafts", conformingTo: .directory)
     
     static func accountSettingsDirectory(for account: any Account) -> URL {
         root
@@ -48,9 +49,28 @@ enum PersistencePath {
     }
 }
 
+private enum DiskAccessError: Error {
+    case enumerationError
+}
+
 private enum DiskAccess {
     static func load(from path: URL) throws -> Data {
         try Data(contentsOf: path, options: .mappedIfSafe)
+    }
+    
+    /// Loads all regular files at the given path. Requires path to be a directory. Does not recurse.
+    static func loadAll(from path: URL) throws -> [Data] {
+        if let enumerator = FileManager.default.enumerator(
+            at: path,
+            includingPropertiesForKeys: [.isRegularFileKey],
+            options: [.skipsSubdirectoryDescendants]) {
+            var ret: [Data] = .init()
+            for case let fileURL as URL in enumerator {
+                ret.append(try load(from: fileURL))
+            }
+            return ret
+        }
+        throw DiskAccessError.enumerationError
     }
     
     static func save(_ data: Data, to path: URL) async throws {
@@ -89,17 +109,20 @@ class PersistenceRepository {
     
     private var keychainAccess: (String) -> String?
     private var read: (URL) throws -> Data
+    private var readAll: (URL) throws -> [Data]
     private var write: (Data, URL) async throws -> Void
     private let bundle: Bundle
     
     init(
         keychainAccess: @escaping (String) -> String?,
         read: @escaping (URL) throws -> Data = { try DiskAccess.load(from: $0) },
+        readAll: @escaping (URL) throws -> [Data] = { try DiskAccess.loadAll(from: $0) },
         write: @escaping (Data, URL) async throws -> Void = { try await DiskAccess.save($0, to: $1) },
         bundle: Bundle = Bundle.main
     ) {
         self.keychainAccess = keychainAccess
         self.read = read
+        self.readAll = readAll
         self.write = write
         self.bundle = bundle
         
@@ -185,6 +208,24 @@ class PersistenceRepository {
     func loadSystemSettings(_ setting: SystemSetting) -> SettingsValues? {
         load(SettingsValues.self, from: PersistencePath.systemSettings.appendingPathComponent(setting.path, conformingTo: .json))
     }
+  
+    func saveCommentDraft(_ value: CommentDraft) async throws {
+        try await save(value, to: PersistencePath.commentDrafts.appendingPathComponent(value.draftId.uuidString, conformingTo: .json))
+    }
+    
+    func deleteCommentDraft(_ draftId: UUID) throws {
+        try FileManager.default.removeItem(
+            at: PersistencePath.commentDrafts.appendingPathComponent(draftId.uuidString, conformingTo: .json)
+        )
+    }
+    
+    func loadCommentDrafts() -> [CommentDraft]? {
+        loadAll(CommentDraft.self, from: PersistencePath.commentDrafts)
+    }
+    
+    func deleteAllDrafts() throws {
+        try FileManager.default.removeItem(at: PersistencePath.commentDrafts)
+    }
     
     // DEV ONLY
     func deleteAllSystemSettings() throws {
@@ -223,6 +264,17 @@ class PersistenceRepository {
         } catch let error as NSError where error.domain == NSCocoaErrorDomain && error.code == 260 {
             // Don't show error toast if file not found
             return nil
+        } catch {
+            handleError(error, silent: silentError)
+            return nil
+        }
+    }
+    
+    func loadAll<T: Decodable>(_ model: T.Type, from path: URL, silentError: Bool = false) -> [T]? {
+        do {
+            let allData = try readAll(path)
+            guard !allData.isEmpty else { return nil }
+            return try allData.map { try JSONDecoder().decode(T.self, from: $0) }
         } catch {
             handleError(error, silent: silentError)
             return nil

@@ -72,7 +72,7 @@ struct TilePostView: View {
     
     @ViewBuilder
     var titleSection: some View {
-        post.taggedTitle(communityContext: communityContext)
+        post.titleWithBadges(communityContext: communityContext)
             .symbolVariant(.fill)
             .lineLimit(post.type.lineLimit)
             .foregroundStyle(post.read.value ?? false && !isSelectedPost ? .themedSecondary : .themedPrimary)

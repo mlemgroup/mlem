@@ -34,7 +34,7 @@ struct ProfileDateView: View {
     }
     
     var icon: Icon {
-        profilable.createdRecently ? .lemmy.newAccountFlair : .lemmy.cakeDay
+        profilable.createdRecently ? .lemmy.newAccountBadge : .lemmy.cakeDay
     }
     
     /// Returns a `String` with the cake date and a custom message depending to if today is cake day or not.

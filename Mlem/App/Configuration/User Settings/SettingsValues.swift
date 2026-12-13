@@ -112,7 +112,7 @@ class SettingsValues: Codable { // swiftlint:disable:this type_body_length
     var tip_feedWelcomePrompt: Bool
     var person_showAvatar: Bool
     var person_showInstance: Bool
-    var person_ageVisibility: AccountAgeFlairVisibility
+    var person_ageVisibility: AccountAgeBadgeVisibility
     var status_bypassImageProxyShown: Bool
     var subscriptions_instanceLocation: InstanceLocation
     var subscriptions_sort: SubscriptionListSort
@@ -262,7 +262,7 @@ class SettingsValues: Codable { // swiftlint:disable:this type_body_length
         self.tip_feedWelcomePrompt = try container.decodeIfPresent(Bool.self, forKey: ._tip_feedWelcomePrompt) ?? true
         self.person_showAvatar = try container.decodeIfPresent(Bool.self, forKey: ._person_showAvatar) ?? true
         self.person_showInstance = try container.decodeIfPresent(Bool.self, forKey: ._person_showInstance) ?? true
-        self.person_ageVisibility = try container.decodeIfPresent(AccountAgeFlairVisibility.self, forKey: ._person_ageVisibility) ?? .newAccountsOnly
+        self.person_ageVisibility = try container.decodeIfPresent(AccountAgeBadgeVisibility.self, forKey: ._person_ageVisibility) ?? .newAccountsOnly
         self.status_bypassImageProxyShown = try container.decodeIfPresent(Bool.self, forKey: ._status_bypassImageProxyShown) ?? false
         self.subscriptions_instanceLocation = try container.decodeIfPresent(InstanceLocation.self, forKey: ._subscriptions_instanceLocation) ?? (UIDevice.isPad ? .bottom : .trailing)
         self.subscriptions_sort = try container.decodeIfPresent(SubscriptionListSort.self, forKey: ._subscriptions_sort) ?? .alphabetical

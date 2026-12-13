@@ -47,7 +47,7 @@ struct ExportablePostView: View {
         VStack(alignment: .leading, spacing: Constants.main.standardSpacing) {
             if showCommunity {
                 ExpectedView(post.community) { community in
-                    FullyQualifiedLabelView(community, labelStyle: .medium, showFlairs: false)
+                    FullyQualifiedLabelView(community, labelStyle: .medium, showBadges: false)
                         .transition(.scale.combined(with: .opacity))
                 } placeholder: {
                     Text(verbatim: .communityPlaceholder).redacted(reason: .placeholder)
@@ -58,7 +58,7 @@ struct ExportablePostView: View {
             
             if showCreator {
                 ExpectedView(post.creator) { creator in
-                    FullyQualifiedLabelView(creator, labelStyle: .medium, showFlairs: false)
+                    FullyQualifiedLabelView(creator, labelStyle: .medium, showBadges: false)
                         .transition(.scale.combined(with: .opacity))
                 } placeholder: {
                     Text(verbatim: .communityPlaceholder).redacted(reason: .placeholder)

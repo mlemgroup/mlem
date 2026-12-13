@@ -235,7 +235,7 @@ struct ExpandedPostView<Content: View>: View {
         Group {
             if postCollapsed {
                 HStack {
-                    post.taggedTitle(communityContext: post.community.value)
+                    post.titleWithBadges(communityContext: post.community.value)
                         .font(.headline)
                         .symbolVariant(.fill)
                         .background(.themedSecondaryGroupedBackground)

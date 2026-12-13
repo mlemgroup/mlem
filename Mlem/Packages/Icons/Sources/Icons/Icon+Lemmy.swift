@@ -187,12 +187,12 @@ public extension Icon {
         public let usersSort: Icon = .init("person.2")
         public let versionSort: Icon = .init("server.rack")
         
-        // MARK: - Flairs
+        // MARK: - Badges
 
-        public let developerFlair: Icon = .init("hammer")
-        public let botFlair: Icon = .init("terminal")
-        public let opFlair: Icon = .init("person")
-        public let newAccountFlair: Icon = .init("leaf")
+        public let developerBadge: Icon = .init("hammer")
+        public let botBadge: Icon = .init("terminal")
+        public let opBadge: Icon = .init("person")
+        public let newAccountBadge: Icon = .init("leaf")
         public let cakeDay: Icon = .init("birthday.cake")
         
         // MARK: - General Concepts

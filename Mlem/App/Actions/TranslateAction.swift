@@ -107,7 +107,7 @@ extension TranslateAction {
 
     private func translate(_ text: String) async throws -> (String, Locale.Language) {
         let sourceLanguage = try await determineLanguage(of: text)
-        let targetLanguage = Locale.current.language
+        let targetLanguage = Locale.preferredLocales.first?.language ?? Locale.current.language
         let availability = LanguageAvailability()
         let status = await availability.status(from: sourceLanguage, to: targetLanguage)
 

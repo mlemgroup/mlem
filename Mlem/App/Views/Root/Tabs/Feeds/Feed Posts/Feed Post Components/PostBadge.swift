@@ -1,5 +1,5 @@
 //
-//  PostTag.swift
+//  PostBadge.swift
 //  Mlem
 //
 //  Created by Eric Andrews on 2024-05-23.
@@ -10,7 +10,7 @@ import Icons
 import SwiftUI
 import Theming
 
-func postTag(active: Bool, icon: Icon, color: ThemedColor) -> Text {
+func postBadge(active: Bool, icon: Icon, color: ThemedColor) -> Text {
     if active {
         Text(Image(icon: icon))
             .foregroundStyle(color)

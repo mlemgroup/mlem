@@ -91,10 +91,10 @@ struct HeadlinePostBodyView: View {
     @ViewBuilder
     var clippedTitleView: some View {
         if requireConsistentHeight {
-            post.taggedTitle(communityContext: communityContext)
+            post.titleWithBadges(communityContext: communityContext)
                 .lineLimit(3)
         } else {
-            post.taggedTitle(communityContext: communityContext)
+            post.titleWithBadges(communityContext: communityContext)
         }
     }
 }

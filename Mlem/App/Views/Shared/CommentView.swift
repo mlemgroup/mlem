@@ -153,9 +153,9 @@ struct CommentView<EmbeddedContent: View>: View {
                 if collapsed, !tallerCollapsed {
                     if let saved = comment.saved.value, let votes = comment.votes.value {
                         Group {
-                            postTag(active: saved, icon: .lemmy.saved.representingState(active: true), color: .themedSave) +
+                            postBadge(active: saved, icon: .lemmy.saved.representingState(active: true), color: .themedSave) +
                             Text(verbatim: " ") +
-                            postTag(active: votes.myVote != .none, icon: votes.icon, color: votes.color)
+                            postBadge(active: votes.myVote != .none, icon: votes.icon, color: votes.color)
                         }
                         .lineLimit(1)
                         .font(.caption)

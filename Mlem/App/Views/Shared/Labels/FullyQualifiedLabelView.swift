@@ -58,7 +58,7 @@ struct FullyQualifiedLabelView: View {
     let labelStyle: FullyQualifiedLabelStyle
     var showAvatar: Bool?
     var showInstance: Bool = true
-    var showFlairs: Bool = true
+    var showBadges: Bool = true
     var blurred: Bool = false
     
     var shouldShowAvatar: Bool {
@@ -113,7 +113,7 @@ struct FullyQualifiedLabelView: View {
                         name: entity?.name,
                         instance: entity?.host,
                         instanceLocation: showInstance ? labelStyle.instanceLocation : .disabled,
-                        prependedText: flairs.textView
+                        prependedText: badges.textView
                     )
                     .symbolVariant(.fill)
                 }
@@ -134,9 +134,9 @@ struct FullyQualifiedLabelView: View {
             .foregroundStyle(.secondary)
 }
     
-    var flairs: [PersonFlair] {
-        guard showFlairs, let person = entity as? Person else { return [] }
-        return person.flairs(
+    var badges: [PersonBadge] {
+        guard showBadges, let person = entity as? Person else { return [] }
+        return person.badges(
             interactableContext: interactableContext,
             communityContext: communityContext
         )
@@ -159,12 +159,12 @@ struct FullyQualifiedLabelView: View {
     
     var accessibilityLabel: String {
         guard let entity else { return String(localized: "Loading...") }
-        let flairs = flairs
+        let badges = badges
 
         var result = entity.fullName
         
-        if !flairs.isEmpty {
-            result += flairs.map { String(localized: $0.label) }.joined(separator: ", ")
+        if !badges.isEmpty {
+            result += badges.map { String(localized: $0.label) }.joined(separator: ", ")
         }
 
         if let note = (entity as? Person)?.note {
@@ -181,7 +181,7 @@ extension FullyQualifiedLabelView {
         labelStyle: FullyQualifiedLabelStyle,
         showAvatar: Bool? = nil,
         showInstance: Bool = true,
-        showFlairs: Bool = true,
+        showBadges: Bool = true,
         blurred: Bool = false
     ) {
         self.init(
@@ -190,7 +190,7 @@ extension FullyQualifiedLabelView {
             labelStyle: labelStyle,
             showAvatar: showAvatar,
             showInstance: showInstance,
-            showFlairs: showFlairs,
+            showBadges: showBadges,
             blurred: blurred
         )
     }
@@ -200,7 +200,7 @@ extension FullyQualifiedLabelView {
         labelStyle: FullyQualifiedLabelStyle,
         showAvatar: Bool? = nil,
         showInstance: Bool = true,
-        showFlairs: Bool = true,
+        showBadges: Bool = true,
         blurred: Bool = false
     ) {
         self.init(
@@ -209,7 +209,7 @@ extension FullyQualifiedLabelView {
             labelStyle: labelStyle,
             showAvatar: showAvatar,
             showInstance: showInstance,
-            showFlairs: showFlairs,
+            showBadges: showBadges,
             blurred: blurred
         )
     }
@@ -219,7 +219,7 @@ extension FullyQualifiedLabelView {
         labelStyle: FullyQualifiedLabelStyle,
         showAvatar: Bool? = nil,
         showInstance: Bool = true,
-        showFlairs: Bool = true,
+        showBadges: Bool = true,
         blurred: Bool = false
     ) {
         self.init(
@@ -228,7 +228,7 @@ extension FullyQualifiedLabelView {
             labelStyle: labelStyle,
             showAvatar: showAvatar,
             showInstance: showInstance,
-            showFlairs: showFlairs,
+            showBadges: showBadges,
             blurred: blurred
         )
     }

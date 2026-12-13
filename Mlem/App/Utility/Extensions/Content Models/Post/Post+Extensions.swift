@@ -17,19 +17,19 @@ extension Post {
         (creator.value_?.shouldHideInFeed ?? false) || (community.value_?.shouldHideInFeed ?? false) || (hidden.value_ ?? false) || purged
     }
     
-    func taggedTitle(communityContext: Community?) -> Text {
-        let hasTags: Bool = removed
+    func titleWithBadges(communityContext: Community?) -> Text {
+        let hasBadges: Bool = removed
             || deleted
             || pinnedInstance
             || (communityContext != nil && pinnedCommunity)
             || locked
         
-        return postTag(active: removed, icon: .lemmy.removed, color: .themedNegative) +
-            postTag(active: deleted, icon: .general.delete, color: .themedNegative) +
-            postTag(active: pinnedInstance, icon: .lemmy.pinned, color: .themedAdministration) +
-            postTag(active: pinnedCommunity && communityContext != nil, icon: .lemmy.pinned, color: .themedModeration) +
-            postTag(active: locked, icon: .lemmy.locked, color: .themedLockAccent) +
-            Text(verbatim: "\(hasTags ? "  " : "")\(title)")
+        return postBadge(active: removed, icon: .lemmy.removed, color: .themedNegative) +
+            postBadge(active: deleted, icon: .general.delete, color: .themedNegative) +
+            postBadge(active: pinnedInstance, icon: .lemmy.pinned, color: .themedAdministration) +
+            postBadge(active: pinnedCommunity && communityContext != nil, icon: .lemmy.pinned, color: .themedModeration) +
+            postBadge(active: locked, icon: .lemmy.locked, color: .themedLockAccent) +
+            Text(verbatim: "\(hasBadges ? "  " : "")\(title)")
     }
     
     var imageFallback: MediaView.Fallback {

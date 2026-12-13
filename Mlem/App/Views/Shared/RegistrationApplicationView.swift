@@ -43,7 +43,7 @@ struct RegistrationApplicationView: View {
         if let resolver = application.resolver {
             let color: ThemedColor = application.resolution == .approved ? .themedPositive : .themedNegative
             let resolverLabel = resolver.nameTextView(
-                showFlairs: false,
+                showBadges: false,
                 showInstance: true,
                 font: .footnote,
                 palette: palette,

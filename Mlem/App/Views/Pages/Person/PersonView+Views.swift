@@ -42,11 +42,11 @@ extension PersonView {
     }
     
     @ViewBuilder
-    func flairsView(person: Person) -> some View {
+    func badgesView(person: Person) -> some View {
         if person.isBot || person.isMlemDeveloper || (person.isAdmin.value ?? false) || person.note != nil {
             HFlow(spacing: Constants.main.halfSpacing) {
                 if person.isMlemDeveloper {
-                    Label("Mlem Developer", icon: .lemmy.developerFlair)
+                    Label("Mlem Developer", icon: .lemmy.developerBadge)
                         .symbolVariant(.fill)
                         .tint(.themedNominalColor(.purple))
                 }
@@ -56,7 +56,7 @@ extension PersonView {
                         .tint(.themedAdministration)
                 }
                 if person.isBot {
-                    Label("Bot Account", icon: .lemmy.botFlair)
+                    Label("Bot Account", icon: .lemmy.botBadge)
                         .tint(.themedNominalColor(.indigo))
                 }
                 if let note = person.note {
@@ -68,15 +68,15 @@ extension PersonView {
                 }
                 
             }
-            .labelStyle(FlairLabelStyle())
+            .labelStyle(BadgeLabelStyle())
         }
         if person.bannedFromInstance {
-            banFlairView(person: person)
+            banBadgeView(person: person)
         }
     }
     
     @ViewBuilder
-    func banFlairView(person: Person) -> some View {
+    func banBadgeView(person: Person) -> some View {
         HStack {
             Image(icon: .lemmy.bannedFromInstance)
                 .imageScale(.large)
@@ -178,7 +178,7 @@ extension PersonView {
     }
 }
 
-private struct FlairLabelStyle: LabelStyle {
+private struct BadgeLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 5) {
             configuration.icon

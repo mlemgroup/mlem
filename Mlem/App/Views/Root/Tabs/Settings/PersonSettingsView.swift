@@ -28,7 +28,7 @@ struct PersonSettingsView: View {
                     "Show Account Age",
                     value: .init(localized: accountAgeVisibility.label),
                     fallbackValue: "",
-                    icon: .lemmy.newAccountFlair,
+                    icon: .lemmy.newAccountBadge,
                     destination: .settings(.accountAgeVisibility)
                 )
             }

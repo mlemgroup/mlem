@@ -21,7 +21,7 @@ struct AccountAgeVisibilitySettingsView: View {
                     .multilineTextAlignment(.center)
             }
             Picker("Show Account Age", selection: $accountAgeVisibility) {
-                ForEach(AccountAgeFlairVisibility.allCases, id: \.self) { visibility in
+                ForEach(AccountAgeBadgeVisibility.allCases, id: \.self) { visibility in
                     Text(visibility.label)
                         .tag(visibility)
                 }
@@ -52,10 +52,10 @@ struct AccountAgeVisibilitySettingsView: View {
                     CircleCroppedImageView(url: nil, frame: 30, fallback: .personAvatar)
                         .opacity(0.8)
                     HStack(spacing: 5) {
-                        Image(icon: .lemmy.newAccountFlair)
+                        Image(icon: .lemmy.newAccountBadge)
                             .symbolVariant(.fill)
                             .imageScale(.small)
-                        Text(flairString)
+                        Text(badgeString)
                             .fontWeight(.semibold)
                     }
                     .padding(.horizontal, 10)
@@ -78,7 +78,7 @@ struct AccountAgeVisibilitySettingsView: View {
         }
     }
     
-    var flairString: String {
+    var badgeString: String {
         let components = DateComponents(day: 5)
         let formatter = DateComponentsFormatter()
         formatter.unitsStyle = .abbreviated
@@ -100,7 +100,7 @@ struct AccountAgeVisibilitySettingsView: View {
     }
 }
 
-enum AccountAgeFlairVisibility: String, Codable, CaseIterable {
+enum AccountAgeBadgeVisibility: String, Codable, CaseIterable {
     case always, newAccountsOnly, never
     
     var label: LocalizedStringResource {

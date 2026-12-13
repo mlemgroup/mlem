@@ -76,7 +76,7 @@ struct ExportableCommentView: View {
             VStack(alignment: .leading, spacing: Constants.main.standardSpacing) {
                 if showCreator {
                     ExpectedView(comment.creator) { creator in
-                        FullyQualifiedLabelView(creator, labelStyle: .medium, showFlairs: false)
+                        FullyQualifiedLabelView(creator, labelStyle: .medium, showBadges: false)
                             .transition(.scale.combined(with: .opacity))
                     } placeholder: {
                         Text(verbatim: .personPlaceholder).redacted(reason: .placeholder)

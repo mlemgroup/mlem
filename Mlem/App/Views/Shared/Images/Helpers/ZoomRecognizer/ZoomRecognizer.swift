@@ -50,7 +50,8 @@ struct ZoomRecognizer: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> UIView {
-        let ret: UIView = .init()
+        let ret: GestureHostView = .init()
+        context.coordinator.coordinateView = ret
         
         let pinchGesture = PanningPinchRecognizer(
             target: context.coordinator,
@@ -58,6 +59,7 @@ struct ZoomRecognizer: UIViewRepresentable {
             zoomScale: $scale
         )
         pinchGesture.delegate = context.coordinator
+        pinchGesture.coordinateView = ret
         ret.addGestureRecognizer(pinchGesture)
         
         let panGesture = UIPanGestureRecognizer(
@@ -96,5 +98,44 @@ struct ZoomRecognizer: UIViewRepresentable {
             customDragEnded: customDragEnded,
             customTap: customTap
         )
+    }
+}
+
+final class GestureHostView: UIView {
+    private weak var host: UIView?
+    private var hostedRecognizers: [UIGestureRecognizer] = []
+    
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil {
+            guard host == nil, let root = presentationRootView() else { return }
+            hostedRecognizers = gestureRecognizers ?? []
+            hostedRecognizers.forEach {
+                removeGestureRecognizer($0)
+                root.addGestureRecognizer($0)
+            }
+            host = root
+            isUserInteractionEnabled = false
+        } else {
+            hostedRecognizers.forEach {
+                host?.removeGestureRecognizer($0)
+                addGestureRecognizer($0)
+            }
+            hostedRecognizers = []
+            host = nil
+            isUserInteractionEnabled = true
+        }
+    }
+    
+    private func presentationRootView() -> UIView? {
+        var responder: UIResponder? = self
+        while let current = responder, !(current is UIViewController) {
+            responder = current.next
+        }
+        var controller = responder as? UIViewController
+        while let parent = controller?.parent {
+            controller = parent
+        }
+        return controller?.view
     }
 }
