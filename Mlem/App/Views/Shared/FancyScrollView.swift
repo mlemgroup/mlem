@@ -70,9 +70,11 @@ struct FancyScrollView<Content: View>: View {
                 }
             }
             .coordinateSpace(name: "scrollView")
-            .onPreferenceChange(IsAtTopPreferenceKey.self) { offset in
-                if offset != isAtTop {
-                    isAtTop = offset
+            .onScrollGeometryChange(for: Bool.self) { geo in
+                geo.contentOffset.y + geo.contentInsets.top <= 1
+            } action: { _, newValue in
+                if newValue != isAtTop {
+                    isAtTop = newValue
                 }
             }
         }

@@ -50,13 +50,8 @@ struct SettingsHeaderIconView: View {
     let icon: Icon
     
     var body: some View {
-        Image(icon: icon)
-            .font(.title)
-            .symbolVariant(.fill)
-            .imageScale(.large)
-            .foregroundStyle(.themedContrastingLabel)
+        SettingsSquircleView(icon: icon)
             .frame(width: 60, height: 60)
-            .background(.tint, in: .rect(cornerRadius: 15))
     }
 }
 
