@@ -50,9 +50,9 @@ public extension Post2Snapshot {
             creatorBlocked: report.creatorBlocked,
             votes: votes,
             saved: report.saved,
-            notificationsEnabled: false,
-            read: false,
-            hidden: false
+            notificationsEnabled: report.activityAlert ?? false,
+            read: report.read ?? false,
+            hidden: report.hidden ?? false
         )
     }
 }
