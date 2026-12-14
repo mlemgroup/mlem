@@ -18,39 +18,34 @@ struct AvatarStackView: View {
     var showPlusIcon: Bool = false
     
     var body: some View {
-        HStack(spacing: 0) {
-            Spacer().aspectRatio(1 / 2, contentMode: .fit)
-            HStack(spacing: spacing) {
-                ForEach(showPlusIcon ? urls : urls.dropLast(), id: \.self) { url in
-                    avatarView(url: url)
-                        .frame(maxWidth: 0)
-                        .padding(outlineWidth)
-                        .mask {
-                            Rectangle()
-                                .subtracting(.circle.offset(x: spacing))
-                                .aspectRatio(contentMode: .fill)
-                        }
-                }
-                if showPlusIcon {
-                    plusIconView
-                        .frame(maxWidth: 0)
-                        .padding(outlineWidth)
-                } else {
-                    avatarView(url: urls.last ?? nil)
-                        .frame(maxWidth: 0)
-                        .padding(outlineWidth)
-                }
+        AvatarStackLayout(idealSpacing: spacing + 2 * outlineWidth) {
+            ForEach(Array(urls.enumerated()), id: \.offset) { _, url in
+                outlined(avatarView(url: url))
             }
-            Spacer().aspectRatio(1 / 2, contentMode: .fit)
+            if showPlusIcon {
+                outlined(plusIconView.frame(width: height, height: height))
+            }
         }
+        .compositingGroup()
+    }
+    
+    private func outlined(_ content: some View) -> some View {
+        content
+            .padding(outlineWidth)
+            .background {
+                Circle()
+                    .padding(-2 * outlineWidth)
+                    .blendMode(.destinationOut)
+            }
     }
     
     @ViewBuilder
     var plusIconView: some View {
-        Image(systemName: "plus.circle.fill")
+        Image(icon: .general.add)
             .resizable()
             .aspectRatio(contentMode: .fill)
             .symbolRenderingMode(.hierarchical)
+            .symbolVariant(.circle.fill)
             .foregroundStyle(.secondary, Color(uiColor: .tertiaryLabel))
     }
     
@@ -65,13 +60,41 @@ struct AvatarStackView: View {
     }
 }
 
-#Preview {
-    AvatarStackView(
-        urls: .init(repeating: nil, count: 3),
-        fallback: .personAvatar,
-        height: 64,
-        spacing: 48,
-        outlineWidth: 1
-    )
-    .frame(height: 64)
+private struct AvatarStackLayout: Layout {
+    let idealSpacing: CGFloat
+    
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let itemSize = avatarSize(subviews)
+        // The last avatar takes up `itemSize.width` pixels. All others take up `spacing` pixels.
+        let idealWidth = CGFloat(max(subviews.count - 1, 0)) * idealSpacing + itemSize.width
+
+        let width = max(itemSize.width, min(idealWidth, proposal.width ?? idealWidth))
+
+        return .init(width: width, height: itemSize.height)
+    }
+    
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let itemSize = avatarSize(subviews)
+
+        let spacing: CGFloat
+        if subviews.count > 1 {
+            // Work backwards from the `idealWidth` calculation in `sizeThatFits` to get the spcaing
+            let unclampedSpacing = (bounds.width - itemSize.width) / CGFloat(subviews.count - 1)
+            spacing = max(0, min(idealSpacing, unclampedSpacing))
+        } else {
+            spacing = 0
+        }
+
+        for (index, subview) in subviews.enumerated() {
+            subview.place(
+                at: .init(x: bounds.minX + CGFloat(index) * spacing, y: bounds.midY),
+                anchor: .leading,
+                proposal: .init(itemSize)
+            )
+        }
+    }
+    
+    private func avatarSize(_ subviews: Subviews) -> CGSize {
+        subviews.first?.sizeThatFits(.unspecified) ?? .zero
+    }
 }
