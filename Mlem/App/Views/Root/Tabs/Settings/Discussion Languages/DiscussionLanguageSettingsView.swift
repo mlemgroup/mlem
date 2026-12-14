@@ -29,7 +29,8 @@ struct DiscussionLanguageSettingsView: View {
         Form {
             SettingsHeaderView(
                 title: "Discussion Languages",
-                description: "Choose which languages appear in your feed. Posts and comments in other languages will be hidden.",
+                // swiftlint:disable:next line_length
+                description: "Choose which languages appear in your feed. Posts and comments in other languages will be hidden. If no languages are selected, all content will be shown.",
                 icon: .settings.language
             )
             

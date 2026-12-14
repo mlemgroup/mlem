@@ -406,8 +406,35 @@ internal extension LemmyConnection {
         showDownvotes: Bool?,
         showUpvotePercentage: Bool?
     ) async throws {
+
         let response = try await performingForEndpoint { endpoint in
-            LemmySaveUserSettingsRequest(
+            var discussionLanguages = discussionLanguages
+            if endpoint == .v4, let discussionLanguages_ = discussionLanguages {
+                // Mlem expects discussionLanguages = [] to enable all languages.
+                //
+                // On Lemmy 0.19, removing the "undetermined" discussion language isn't possible.
+                // Despite the warning in the official UI, if you omit it from this request, the backend adds it back:
+                //
+                // https://github.com/LemmyNet/lemmy/blob/0.19.21/crates/db_schema/src/impls/actor_language.rs#L72-L80
+                //
+                // If the user has ONLY the undetermined discussion language enabled, Lemmy 0.19 treates this as enabling
+                // *all* languages. So, Mlem's expected behaviour is satisfied on Lemmy 0.19.
+                //
+                // ----------
+                //
+                // This all changed in Lemmy 1.0. On that version, "undetermined" can be removed:
+                // https://github.com/LemmyNet/lemmy/commit/96e4621cb800fd5468fdd2294a75a6bceec76a28
+                //
+                // This allows the language array to be empty, which causes Lemmy to show no content. Mlem's UI doesn't
+                // support that state yet, and I'm not sure whether we should. So, we're faking the 0.19 behaviour here,
+                // by adding all languages to the array. See #3162
+                if discussionLanguages_.isEmpty {
+                    discussionLanguages = try await self.getRawContextWithCaching().site.allLanguages.map(\.id)
+                } else {
+                    discussionLanguages = discussionLanguages_ + [.undefinedLanguageId]
+                }
+            }
+            return LemmySaveUserSettingsRequest(
                 endpoint: endpoint,
                 showNsfw: showNsfw,
                 blurNsfw: blurNsfw,
