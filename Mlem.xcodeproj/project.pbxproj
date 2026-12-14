@@ -275,6 +275,7 @@
 		039F58842C7A7F2C00C61658 /* CommentJumpButtonLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039F58832C7A7F2C00C61658 /* CommentJumpButtonLocation.swift */; };
 		039F58862C7A810100C61658 /* ExpandedPostView+Logic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039F58852C7A810100C61658 /* ExpandedPostView+Logic.swift */; };
 		039F58882C7B531800C61658 /* SquircleLabelStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039F58872C7B531800C61658 /* SquircleLabelStyle.swift */; };
+		03A1B2C42FE0000100C0FFEE /* SettingsSquircleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A1B2C32FE0000100C0FFEE /* SettingsSquircleView.swift */; };
 		039F588A2C7B54FE00C61658 /* GeneralSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039F58892C7B54FE00C61658 /* GeneralSettingsView.swift */; };
 		039F588C2C7B574E00C61658 /* AdvancedSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039F588B2C7B574E00C61658 /* AdvancedSettingsView.swift */; };
 		039F588F2C7B599800C61658 /* ThemeLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039F588E2C7B599800C61658 /* ThemeLabel.swift */; };
@@ -883,6 +884,7 @@
 		039F58832C7A7F2C00C61658 /* CommentJumpButtonLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentJumpButtonLocation.swift; sourceTree = "<group>"; };
 		039F58852C7A810100C61658 /* ExpandedPostView+Logic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExpandedPostView+Logic.swift"; sourceTree = "<group>"; };
 		039F58872C7B531800C61658 /* SquircleLabelStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquircleLabelStyle.swift; sourceTree = "<group>"; };
+		03A1B2C32FE0000100C0FFEE /* SettingsSquircleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSquircleView.swift; sourceTree = "<group>"; };
 		039F58892C7B54FE00C61658 /* GeneralSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingsView.swift; sourceTree = "<group>"; };
 		039F588B2C7B574E00C61658 /* AdvancedSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvancedSettingsView.swift; sourceTree = "<group>"; };
 		039F588E2C7B599800C61658 /* ThemeLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeLabel.swift; sourceTree = "<group>"; };
@@ -1667,6 +1669,7 @@
 			children = (
 				CD44C92B2E5CC8B600F24AC8 /* ConditionalLabelStyleViewModifier.swift */,
 				039F58872C7B531800C61658 /* SquircleLabelStyle.swift */,
+				03A1B2C32FE0000100C0FFEE /* SettingsSquircleView.swift */,
 				039F588E2C7B599800C61658 /* ThemeLabel.swift */,
 				0325B93D2D3AAE9E00E28B97 /* SettingsHeaderView.swift */,
 				037F77EC2D3B064B00D4E180 /* SettingsDeviceView.swift */,
@@ -2864,6 +2867,7 @@
 				03E46ACD2D121C19002589DB /* HeadlinePostBodyView.swift in Sources */,
 				814CEF632F44577A0090F812 /* HiddenReadBannerView.swift in Sources */,
 				039F58882C7B531800C61658 /* SquircleLabelStyle.swift in Sources */,
+				03A1B2C42FE0000100C0FFEE /* SettingsSquircleView.swift in Sources */,
 				03049A1A2C6502F300FF6889 /* FormSection.swift in Sources */,
 				0381D3B43014ABBE00F9F3E0 /* LegacyInteractionBarItem.swift in Sources */,
 				0381F7282F6724D3008A7731 /* ReplyBarConfiguration+Types.swift in Sources */,
