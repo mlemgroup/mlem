@@ -38,6 +38,8 @@ extension ApiClientError {
             .notAdmin
         case "invalid_password":
             .newPasswordInvalid
+        case "pictrs_invalid_image_upload":
+            .imageTooLarge
         default:
             .response(lemmyMessage, statusCode)
         }
