@@ -401,6 +401,7 @@ public extension Comment {
                 title: post.title,
                 content: post.content,
                 linkUrl: post.linkUrl,
+                linkIsMedia: post.linkIsMedia,
                 embed: post.embed,
                 poll: post.poll,
                 nsfw: post.nsfw,
