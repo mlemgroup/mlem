@@ -21,6 +21,8 @@ class DraftsTracker {
         self.commentsIndex = .init(drafts: PersistenceRepository.liveValue.loadCommentDrafts() ?? .init())
     }
     
+    public var count: Int { commentsIndex.count }
+    
     public func getCommentDrafts(target: ActorIdentifier) -> [CommentDraft] {
         commentsIndex.retrieveByTarget(target) ?? .init()
     }

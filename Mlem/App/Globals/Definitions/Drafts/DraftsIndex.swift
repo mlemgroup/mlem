@@ -84,6 +84,8 @@ class DraftsIndex<Draft: DraftProviding> {
     
     // MARK: Retrieve
     
+    var count: Int { idIndex.count }
+    
     func retrieveById(_ draftId: UUID) -> Draft? {
         idIndex[draftId]
     }

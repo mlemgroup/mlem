@@ -35,6 +35,7 @@ struct PersonView: View {
     @Environment(AppState.self) var appState
     @Environment(NavigationLayer.self) var navigation
     @Environment(FiltersTracker.self) var filtersTracker
+    @Environment(DraftsTracker.self) var draftsTracker
     @Environment(\.palette) var palette
 
     let visitContext: VisitHistory.VisitContext?

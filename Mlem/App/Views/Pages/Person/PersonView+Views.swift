@@ -108,13 +108,27 @@ extension PersonView {
                 communitiesTab(person: person)
             default:
                 if let feedLoader {
-                    if isProfileTab, selectedTab == .overview || selectedTab == .posts {
-                        Button("New Post", icon: .general.add) {
-                            navigation.openSheet(.createPost(community: nil, type: nil, feedLoader: feedLoader))
+                    HStack(spacing: Constants.main.standardSpacing) {
+                        if isProfileTab, selectedTab == .overview || selectedTab == .posts {
+                            Button("New Post", icon: .general.add) {
+                                navigation.openSheet(.createPost(community: nil, type: nil, feedLoader: feedLoader))
+                            }
+                            .buttonStyle(.capsule)
+                            .labelStyle(.uniformIconHeight)
                         }
-                        .buttonStyle(.capsule)
-                        .padding([.horizontal, .bottom], Constants.main.standardSpacing)
+                        
+                        if isProfileTab,
+                           draftsTracker.count > 0,
+                           [.overview, .comments].contains(selectedTab) {
+                            Button("Drafts", icon: .general.createDraft) {
+                                print("Hi!")
+                            }
+                            .buttonStyle(.capsule)
+                            .labelStyle(.uniformIconHeight)
+                        }
                     }
+                    .padding([.horizontal, .bottom], Constants.main.standardSpacing)
+                    
                     PersonContentGridView(feedLoader: .singleSourceMixed(feedLoader, contentType: selectedContentType))
                 } else {
                     ProgressView()

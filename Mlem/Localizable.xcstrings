@@ -3768,9 +3768,6 @@
         }
       }
     },
-    "Clear Persisted Drafts" : {
-
-    },
     "Clear Search History" : {
       "localizations" : {
         "es" : {
@@ -6104,6 +6101,9 @@
         }
       }
     },
+    "Drafts" : {
+
+    },
     "Easy" : {
       "localizations" : {
         "es" : {
@@ -6752,6 +6752,9 @@
           }
         }
       }
+    },
+    "Export" : {
+
     },
     "Export Settings" : {
       "localizations" : {
@@ -12663,6 +12666,9 @@
           }
         }
       }
+    },
+    "Really clear error log?" : {
+
     },
     "Really delete %@?" : {
       "localizations" : {
