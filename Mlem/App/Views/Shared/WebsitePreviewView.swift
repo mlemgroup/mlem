@@ -72,25 +72,22 @@ struct WebsitePreviewView: View {
                             muted: muteVideos
                         )
                     },
-                    aspectRatioBounds: .bounded(vertical: .init(width: 1, height: 1), horizontal: nil),
+                    aspectRatioBounds: .bounded(vertical: .init(width: 1, height: 1.5), horizontal: nil),
                     contentMode: .fill,
                     overlays: shouldBlur || nsfw ? [.controls, .nsfw, .error] : [.controls, .error]
                 )
-                .overlay(alignment: .bottomLeading) {
-                    LinkHostView(link: link, withCapsule: true)
-                        .padding(Constants.main.halfSpacing)
-                }
-            } else {
-                LinkHostView(link: link, withCapsule: false)
-                    .padding([.horizontal, .top], Constants.main.standardSpacing)
+            }             
+
+            VStack(alignment: .leading, spacing: Constants.main.halfSpacing) {
+                Text(link.label)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.themedPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                LinkHostView(link: link)
             }
-            
-            Text(link.label)
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .padding(Constants.main.standardSpacing)
-                .foregroundStyle(.themedPrimary)
-                .fixedSize(horizontal: false, vertical: true)
+            .padding(Constants.main.standardSpacing)
         }
     }
 }

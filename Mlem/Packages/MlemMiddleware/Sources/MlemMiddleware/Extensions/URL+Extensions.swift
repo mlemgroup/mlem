@@ -121,7 +121,11 @@ public extension URL {
     }
 
     func unwrapProxy() -> URL {
-        proxiedUrl() ?? self
+        var url = self
+        while url.pathExtension.isEmpty, let inner = url.proxiedUrl() {
+            url = inner
+        }
+        return url
     }
     
     /// Path extension of this URL, taking into account image proxy behavior

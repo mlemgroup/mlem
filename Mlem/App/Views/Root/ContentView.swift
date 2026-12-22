@@ -43,6 +43,7 @@ struct ContentView: View {
     var errorsTracker: ErrorsTracker { .main }
     var backendClient: BackendClient { .main }
     var hapticManager: HapticManager { .main }
+    var draftsTracker: DraftsTracker { .main }
     
     @State var avatarImage: UIImage?
     @State var selectedAvatarImage: UIImage?
@@ -91,6 +92,7 @@ struct ContentView: View {
                 .environment(backendClient)
                 .environment(eventsTracker)
                 .environment(mediaTracker)
+                .environment(draftsTracker)
                 .environment(toastModel)
                 .quickSwipesDisabled(!quickSwipesEnabled)
                 .quickSwipeThresholds(primary: 60, secondary: 150, tertiary: 240)

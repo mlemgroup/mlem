@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 import Theming
+import Icons
 
 public struct CloseButtonView: View {
     @Environment(\.dismiss) var dismiss
@@ -30,7 +31,7 @@ public struct CloseButtonView: View {
     }
     
     public var body: some View {
-        Button("Dismiss", systemImage: "xmark", action: submit)
+        Button("Dismiss", icon: .general.close, action: submit)
             .confirmationDialog("Really close?", isPresented: $showingConfirmation) {
                 Button("Yes", role: .destructive, action: submit)
             } message: {
