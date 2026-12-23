@@ -49,6 +49,7 @@ public extension Icon {
         public let `import`: Icon = .init("square.and.arrow.down")
         public let export: Icon = .init("square.and.arrow.up")
         public let edit: Icon = .applyCircle("pencil")
+        public let createDraft: Icon = .init("pencil.and.list.clipboard")
 
         @inlinable public var deleted: Icon { delete }
         public let delete: Icon = .init("trash") 
