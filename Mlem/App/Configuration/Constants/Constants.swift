@@ -108,4 +108,6 @@ class Constants {
     var barIconBackgroundSize: CGFloat { barIconHitbox - (2 * standardSpacing) }
     /// Tappable area for a bar icon (extends beyond visible background, should be at least 44x44 per Apple HIG)
     var barIconHitbox: CGFloat { platformConstants.barIconHitbox }
+    
+    var toolbarButtonSize: CGFloat { platformConstants.toolbarButtonSize }
 }

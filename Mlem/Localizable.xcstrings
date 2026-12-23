@@ -1030,6 +1030,9 @@
         }
       }
     },
+    "^[%lld Draft](inflect: true)" : {
+
+    },
     "A censure signifies that an instance disapproves of another instance. Like an endorsement, it is completely subjective and a reason does not have to be given." : {
       "localizations" : {
         "es" : {
@@ -3765,6 +3768,9 @@
         }
       }
     },
+    "Clear Persisted Drafts" : {
+
+    },
     "Clear Search History" : {
       "localizations" : {
         "es" : {
@@ -5525,6 +5531,9 @@
         }
       }
     },
+    "Delete All Drafts" : {
+
+    },
     "Delete Community Favorites" : {
       "localizations" : {
         "en-GB" : {
@@ -5546,6 +5555,12 @@
           }
         }
       }
+    },
+    "Delete Current Draft" : {
+
+    },
+    "Delete Draft" : {
+
     },
     "Delete posts and comments" : {
       "localizations" : {
@@ -10185,6 +10200,9 @@
         }
       }
     },
+    "New Draft" : {
+
+    },
     "New Keyword..." : {
       "localizations" : {
         "es" : {
@@ -11789,6 +11807,9 @@
           }
         }
       }
+    },
+    "Post to" : {
+
     },
     "Post unavailable" : {
       "localizations" : {
@@ -13506,6 +13527,9 @@
         }
       }
     },
+    "Reply to" : {
+
+    },
     "Report" : {
       "localizations" : {
         "es" : {
@@ -13896,6 +13920,12 @@
           }
         }
       }
+    },
+    "Save Current Draft" : {
+
+    },
+    "Save Draft" : {
+
     },
     "Save Settings" : {
       "localizations" : {

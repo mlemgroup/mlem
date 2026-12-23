@@ -19,7 +19,7 @@ extension ZoomRecognizerCoordinator {
         case .possible:
             break
         case .began:
-            initializeBounds(view: gesture.view)
+            initializeBounds(view: coordinateView ?? gesture.view)
             resetMomentum()
             initialOffset = offset
             
@@ -28,7 +28,7 @@ extension ZoomRecognizerCoordinator {
             updateOffsetForPanGesture(gesture)
         case .ended, .cancelled:
             panType = .none
-            guard let view = gesture.view, let bounds else {
+            guard let view = coordinateView ?? gesture.view, let bounds else {
                 assertionFailure("Missing view or bounds")
                 return
             }
@@ -65,7 +65,7 @@ extension ZoomRecognizerCoordinator {
         case .possible:
             break
         case .began:
-            initializeBounds(view: gesture.view)
+            initializeBounds(view: coordinateView ?? gesture.view)
             guard let bounds else {
                 assertionFailure("No bounds")
                 return
@@ -105,7 +105,7 @@ extension ZoomRecognizerCoordinator {
         case .possible:
             break
         case .began:
-            customPanStartLocation = gesture.location(in: nil)
+            customPanStartLocation = gesture.location(in: coordinateView ?? gesture.view)
             customDragMoved?(.init(uiPanGesture: gesture, startLocation: customPanStartLocation))
         case .changed:
             customDragMoved?(.init(uiPanGesture: gesture, startLocation: customPanStartLocation))
@@ -123,7 +123,7 @@ extension ZoomRecognizerCoordinator {
     
     /// Updates offset according to the translation of the given pan gesture recognizer
     func updateOffsetForPanGesture(_ gesture: UIPanGestureRecognizer) {
-        guard let view = gesture.view else {
+        guard let view = coordinateView ?? gesture.view else {
             assertionFailure("No view")
             return
         }
