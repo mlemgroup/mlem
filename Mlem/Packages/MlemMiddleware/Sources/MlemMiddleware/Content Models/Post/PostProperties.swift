@@ -17,6 +17,7 @@ public struct PostProperties: UnifiedPropertiesProviding {
     var title: String
     var content: String?
     var linkUrl: URL?
+    var linkIsMedia: Bool?
     var embed: PostEmbed?
     var poll: PostPoll?
     var nsfw: Bool
@@ -100,6 +101,7 @@ public struct PostProperties: UnifiedPropertiesProviding {
         title = snapshot1.title
         content = snapshot1.content
         linkUrl = snapshot1.linkUrl
+        linkIsMedia = snapshot1.linkIsMedia
         embed = snapshot1.embed
         poll = snapshot1.poll
         nsfw = snapshot1.nsfw
@@ -119,6 +121,7 @@ public struct PostProperties: UnifiedPropertiesProviding {
         self.title = other.title
         self.content = other.content
         self.linkUrl = other.linkUrl
+        self.linkIsMedia = other.linkIsMedia
         self.embed = other.embed
         self.poll = other.poll
         self.nsfw = other.nsfw

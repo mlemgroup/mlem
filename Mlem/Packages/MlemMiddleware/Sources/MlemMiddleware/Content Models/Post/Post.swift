@@ -62,6 +62,8 @@ public class Post:
     public var title: String
     public var content: String?
     public var linkUrl: URL?
+    // nil means "unknown". Don't access this in Mlem; use `.type` instead
+    internal var linkIsMedia: Bool?
     public var embed: PostEmbed?
     public var poll: PostPoll?
     public var nsfw: Bool
@@ -166,6 +168,7 @@ public class Post:
         setIfChanged(\.title, properties.title)
         setIfChanged(\.content, properties.content)
         setIfChanged(\.linkUrl, properties.linkUrl)
+        setIfChanged(\.linkIsMedia, properties.linkIsMedia)
         setIfChanged(\.embed, properties.embed)
 
         // PieFed has a bug where sometimes doesn't it return the poll object.

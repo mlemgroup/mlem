@@ -18,6 +18,7 @@ public extension Post1Snapshot {
             title: post.title,
             content: post.body,
             linkUrl: post.url,
+            linkIsMedia: post.postType == .image || post.postType == .video,
             embed: nil,
             poll: post.poll.map { .init(from: $0) },
             nsfw: post.nsfw,

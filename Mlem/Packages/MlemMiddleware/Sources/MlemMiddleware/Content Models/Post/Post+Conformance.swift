@@ -47,6 +47,10 @@ extension Post: ImagePrefetchProviding {
                 return .embedded(embeddedMediaUrl, originalLink: linkUrl)
             }
             
+            if linkIsMedia == true {
+                return .media(linkUrl)
+            }
+
             // if image, return image link, otherwise return thumbnail
             if linkUrl.isMedia {
                 return .media(linkUrl)
@@ -207,6 +211,7 @@ public extension Post {
               title: title,
               content: content,
               linkUrl: linkUrl,
+              linkIsMedia: linkIsMedia,
               embed: embed,
               poll: poll,
               nsfw: nsfw,

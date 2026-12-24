@@ -20,6 +20,7 @@ public struct Post1Snapshot: CacheIdentifiable, PostSnapshotProviding {
     public let title: String
     public let content: String?
     public let linkUrl: URL?
+    public let linkIsMedia: Bool?
     public let embed: PostEmbed?
     public let poll: PostPoll?
     public let nsfw: Bool
@@ -44,6 +45,7 @@ public struct Post1Snapshot: CacheIdentifiable, PostSnapshotProviding {
         title: String,
         content: String?,
         linkUrl: URL?,
+        linkIsMedia: Bool?,
         embed: PostEmbed?,
         poll: PostPoll?,
         nsfw: Bool,
@@ -65,6 +67,7 @@ public struct Post1Snapshot: CacheIdentifiable, PostSnapshotProviding {
         self.title = title
         self.content = content
         self.linkUrl = linkUrl
+        self.linkIsMedia = linkIsMedia
         self.embed = embed
         self.poll = poll
         self.nsfw = nsfw
