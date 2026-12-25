@@ -17,6 +17,7 @@ struct NavigationLayerView: View {
 
     let hasSheetModifiers: Bool
     var selectedDetent: Binding<PresentationDetent>?
+    var onFrameAppear: (() -> Void)?
     
     var body: some View {
         Group {
@@ -26,10 +27,12 @@ struct NavigationLayerView: View {
                         .id(layer.root.updateCountHash)
                         .environment(\.isRootView, true)
                         .fixedNavigationBarSafeArea()
+                        .onAppear { onFrameAppear?() }
                         .navigationDestination(for: NavigationFrame.self) {
                             NavigationFrameView(frame: $0)
                                 .environment(\.isRootView, false)
                                 .fixedNavigationBarSafeArea()
+                                .onAppear { onFrameAppear?() }
                         }
                 }
                 .modifier(OptionalPresentationBackgroundModifier(background: layer.root.page.presentationBackground))
