@@ -105,7 +105,7 @@ struct SubscriptionListView: View {
         }
         .onChange(of: tabReselectTracker.flag) {
             // normal reselect tracker does not work here thanks to NavigationSplitView, so we need to implement a custom one
-            if detailDisplayed, tabReselectTracker.flag {
+            if detailDisplayed, tabReselectTracker.flag, tabReselectTracker.detailClaims.isEmpty {
                 tabReselectTracker.reset()
                 form?.scrollToItem(at: .init(row: 0, section: 0), at: .bottom, animated: true)
             }
