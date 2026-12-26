@@ -43,16 +43,16 @@ public extension Post2Snapshot {
             creator: .init(from: report.postCreator, noteProvided: true),
             community: .init(from: report.community),
             commentCount: report.counts.comments,
-            unreadCommentCount: 0,
+            unreadCommentCount: report.unreadComments ?? 0,
             creatorIsModerator: report.creatorIsModerator,
             creatorIsAdmin: report.creatorIsAdmin,
             creatorBannedFromCommunity: report.creatorBannedFromCommunity,
             creatorBlocked: report.creatorBlocked,
             votes: votes,
             saved: report.saved,
-            notificationsEnabled: false,
-            read: false,
-            hidden: false
+            notificationsEnabled: report.activityAlert ?? false,
+            read: report.read ?? false,
+            hidden: report.hidden ?? false
         )
     }
 }
