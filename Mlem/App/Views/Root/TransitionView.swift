@@ -33,6 +33,7 @@ struct TransitionView: View {
         .bold()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, 50)
+        .ignoresSafeArea(.container, edges: .horizontal)
     }
     
     func text() -> String {
