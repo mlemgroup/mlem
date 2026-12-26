@@ -120,11 +120,9 @@ extension PersonView {
                         if isProfileTab,
                            draftsTracker.count > 0,
                            [.overview, .comments].contains(selectedTab) {
-                            Button("Drafts", icon: .general.createDraft) {
-                                print("Hi!")
-                            }
-                            .buttonStyle(.capsule)
-                            .labelStyle(.uniformIconHeight)
+                            NavigationLink("Drafts", icon: .general.createDraft, destination: .drafts)
+                                .buttonStyle(.capsule)
+                                .labelStyle(.uniformIconHeight)
                         }
                     }
                     .padding([.horizontal, .bottom], Constants.main.standardSpacing)

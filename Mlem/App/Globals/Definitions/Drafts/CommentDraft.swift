@@ -73,20 +73,23 @@ final class CommentDraft: DraftProviding {
             resolved = .failed
             return
         }
-        self.author = author
-        
-        let target = try await author.api.resolve(url: targetActorId.url)
-        if let comment = target as? Comment {
-            self.target = .comment(comment)
-        } else if let post = target as? Post {
-            self.target = .post(post)
-        } else {
-            assertionFailure("Target for comment draft failed to resolve to Comment or Post")
-            resolved = .failed
-            return
+        Task { @MainActor in
+            self.author = author
         }
         
-        resolved = .succeeded
+        let target = try await author.api.resolve(url: targetActorId.url)
+        Task { @MainActor in
+            if let comment = target as? Comment {
+                self.target = .comment(comment)
+            } else if let post = target as? Post {
+                self.target = .post(post)
+            } else {
+                assertionFailure("Target for comment draft failed to resolve to Comment or Post")
+                resolved = .failed
+                return
+            }
+            resolved = .succeeded
+        }
     }
     
     func save(

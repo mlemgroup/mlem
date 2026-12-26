@@ -260,6 +260,8 @@ extension NavigationPage {
                 defaultAccount: defaultAccount,
                 serviceName: serviceName
             )
+        case .drafts:
+            DraftsView()
         case .dummy:
             {
                 assertionFailure()
