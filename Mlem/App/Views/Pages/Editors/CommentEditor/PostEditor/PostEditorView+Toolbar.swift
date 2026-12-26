@@ -17,24 +17,29 @@ extension PostEditorView {
             }
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Menu("Add", icon: .general.add) {
-                Toggle("NSFW Tag", icon: .lemmy.tag, isOn: $hasNsfwTag)
-                if postToEdit == nil {
-                    Button("Crosspost", systemImage: "shuffle") {
-                        if let account = targets.last?.account {
-                            let newTarget: PostEditorTarget = .init(account: account, onAccountChange: checkSlurFilters)
-                            targets.append(newTarget)
-                            navigation.openSheet(.communityPicker(api: account.api, callback: { community in
-                                newTarget.community = community
-                            }))
-                        }
-                    }
-                }
-            }
+            addMenu
             if self.sending {
                 ProgressView()
             } else {
                 sendButton
+            }
+        }
+    }
+
+    @ViewBuilder
+    var addMenu: some View {
+        Menu("Add", icon: .general.add) {
+            Toggle("NSFW Tag", icon: .lemmy.tag, isOn: $hasNsfwTag)
+            if postToEdit == nil {
+                Button("Crosspost", systemImage: "shuffle") {
+                    if let account = targets.last?.account {
+                        let newTarget: PostEditorTarget = .init(account: account, onAccountChange: checkSlurFilters)
+                        targets.append(newTarget)
+                        navigation.openSheet(.communityPicker(api: account.api, callback: { community in
+                            newTarget.community = community
+                        }))
+                    }
+                }
             }
         }
     }
