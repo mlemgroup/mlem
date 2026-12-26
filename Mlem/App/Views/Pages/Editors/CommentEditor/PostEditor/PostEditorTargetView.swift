@@ -87,8 +87,6 @@ struct PostEditorTargetView: View {
             AccountPickerMenu(account: $target.account) {
                 FullyQualifiedLabelView(target.account, labelStyle: .large)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 6)
-                    .padding(.horizontal, 8)
             }
             .onChange(of: target.account) {
                 Task {
