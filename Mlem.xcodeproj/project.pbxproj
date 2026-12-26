@@ -382,6 +382,8 @@
 		03E0EF432CA73D7A002CB66C /* PostStubResolutionPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E0EF422CA73D7A002CB66C /* PostStubResolutionPage.swift */; };
 		03E0EF452CA74036002CB66C /* CommentPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E0EF442CA74036002CB66C /* CommentPage.swift */; };
 		03E129DC3091383300DF2F8A /* PendingImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E129DB3091383300DF2F8A /* PendingImageView.swift */; };
+		03E3047730DFC9BC007AA7AD /* PostEditorTargetButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E3047630DFC9BC007AA7AD /* PostEditorTargetButtonStyle.swift */; };
+		03E3047930DFCBCB007AA7AD /* PostEditorTitleOverlayButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E3047830DFCBCB007AA7AD /* PostEditorTitleOverlayButtonStyle.swift */; };
 		03E46ACB2D1216CE002589DB /* PostViewLinkType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E46ACA2D1216CE002589DB /* PostViewLinkType.swift */; };
 		03E46ACD2D121C19002589DB /* HeadlinePostBodyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E46ACC2D121C19002589DB /* HeadlinePostBodyView.swift */; };
 		03E46AD22D130681002589DB /* VotesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E46AD12D130681002589DB /* VotesListView.swift */; };
@@ -989,6 +991,8 @@
 		03E0EF422CA73D7A002CB66C /* PostStubResolutionPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostStubResolutionPage.swift; sourceTree = "<group>"; };
 		03E0EF442CA74036002CB66C /* CommentPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentPage.swift; sourceTree = "<group>"; };
 		03E129DB3091383300DF2F8A /* PendingImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingImageView.swift; sourceTree = "<group>"; };
+		03E3047630DFC9BC007AA7AD /* PostEditorTargetButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostEditorTargetButtonStyle.swift; sourceTree = "<group>"; };
+		03E3047830DFCBCB007AA7AD /* PostEditorTitleOverlayButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostEditorTitleOverlayButtonStyle.swift; sourceTree = "<group>"; };
 		03E46ACA2D1216CE002589DB /* PostViewLinkType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostViewLinkType.swift; sourceTree = "<group>"; };
 		03E46ACC2D121C19002589DB /* HeadlinePostBodyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeadlinePostBodyView.swift; sourceTree = "<group>"; };
 		03E46AD12D130681002589DB /* VotesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VotesListView.swift; sourceTree = "<group>"; };
@@ -1639,6 +1643,8 @@
 		0397D4902C6CE871002C6CDC /* PostEditor */ = {
 			isa = PBXGroup;
 			children = (
+				03E3047830DFCBCB007AA7AD /* PostEditorTitleOverlayButtonStyle.swift */,
+				03E3047630DFC9BC007AA7AD /* PostEditorTargetButtonStyle.swift */,
 				0397D48F2C6CE871002C6CDC /* PostEditorView.swift */,
 				038028D42CAB479D0091A8A2 /* PostEditorView+Views.swift */,
 				03ECD7202C8654BA00D48BF6 /* PostEditorView+Toolbar.swift */,
@@ -2898,6 +2904,7 @@
 				03AB906F2D418C200054D9E1 /* CommentJumpButtonSettingsView.swift in Sources */,
 				0381F7162F671427008A7731 /* PostBarConfiguration+Types.swift in Sources */,
 				033819282D4424D9000AFC55 /* SafetyWarningsSettingsView.swift in Sources */,
+				03E3047730DFC9BC007AA7AD /* PostEditorTargetButtonStyle.swift in Sources */,
 				030EE3042D651A4100D58C2C /* View+Refreshable.swift in Sources */,
 				03ECD7212C8654BA00D48BF6 /* PostEditorView+Toolbar.swift in Sources */,
 				03396A642FAF6ECF0000E27A /* UnavailableContentInfoView.swift in Sources */,
@@ -3249,6 +3256,7 @@
 				CD756A982ED7669C0031D7D1 /* ExportableCommentEditorView.swift in Sources */,
 				CD7743892C20EDEE0085BB43 /* VotesModel+Extensions.swift in Sources */,
 				0316D3F5300CC4E1003CB1BD /* CounterType.swift in Sources */,
+				03E3047930DFCBCB007AA7AD /* PostEditorTitleOverlayButtonStyle.swift in Sources */,
 				CD4D58AD2B86BE7100B82964 /* QuickSwitcherView.swift in Sources */,
 				0397D4642C676CA8002C6CDC /* FeedSortPicker.swift in Sources */,
 				0355F9462C150B2300605248 /* ExternalApiInfoView.swift in Sources */,

@@ -55,13 +55,17 @@ extension PostEditorView {
                     Spacer()
                     if addMenuLocation == .topRow {
                         addMenu
+                            .foregroundStyle(.themedAccent)
+                            .buttonStyle(PostEditorTargetButtonStyle())
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             } else {
                 ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in
                     HStack(spacing: Constants.main.standardSpacing) {
                         PostEditorTargetView(target: target, isMoreThanOneTarget: targets.count > 1)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .buttonStyle(PostEditorTargetButtonStyle())
                         if targets.count > 1 {
                             Button("Remove", icon: .general.close) {
                                 targets.remove(at: index)
@@ -73,9 +77,12 @@ extension PostEditorView {
                             .labelStyle(.iconOnly)
                         } else if addMenuLocation == .topRow {
                             addMenu
+                                .foregroundStyle(.themedAccent)
+                                .buttonStyle(PostEditorTargetButtonStyle())
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if showWarning {
@@ -114,7 +121,7 @@ extension PostEditorView {
     @ViewBuilder
     var titleTextView: some View {
         VStack(spacing: Constants.main.standardSpacing) {
-            HStack {
+            HStack(alignment: .top) {
                 MarkdownTextEditor(
                     onChange: {
                         // Avoid unnecessary view update
@@ -136,6 +143,11 @@ extension PostEditorView {
                 )
                 if addMenuLocation == .titleField {
                     addMenu
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                        .buttonStyle(PostEditorTitleOverlayButtonStyle())
+                        .padding(.trailing, Constants.main.standardSpacing)
+                        .padding(.top, 6)
                 }
             }
             .frame(
