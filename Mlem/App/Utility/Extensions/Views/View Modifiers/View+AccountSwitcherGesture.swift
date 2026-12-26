@@ -19,9 +19,9 @@ struct AccountSwitcherGesture: ViewModifier {
     @State var dragCompleted: Bool = false
     
     func body(content: Content) -> some View {
-        if !UIDevice.isPad, horizontalSizeClass == .compact, toolbarVerticalEdge == nil {
-            content
-                .simultaneousGesture(DragGesture()
+        content
+            .simultaneousGesture(
+                DragGesture()
                     .updating($dragGestureActive) { _, state, _ in
                         state = true
                     }
@@ -37,15 +37,18 @@ struct AccountSwitcherGesture: ViewModifier {
                                 tabReselectTracker.blockTabSwitch = false
                             }
                         }
-                    })
-                .onChange(of: dragGestureActive) {
-                    if !dragGestureActive {
-                        switcherOpened = false
-                    }
+                    },
+                isEnabled: isEnabled
+            )
+            .onChange(of: dragGestureActive) {
+                if !dragGestureActive {
+                    switcherOpened = false
                 }
-        } else {
-            content
-        }
+            }
+    }
+
+    private var isEnabled: Bool {
+        !UIDevice.isPad && horizontalSizeClass == .compact && toolbarVerticalEdge == nil
     }
 }
 
