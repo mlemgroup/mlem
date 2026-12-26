@@ -36,6 +36,5 @@ struct AccountPickerMenu<Content: View>: View {
                 content
             })
         }
-        .buttonStyle(.plain)
     }
 }

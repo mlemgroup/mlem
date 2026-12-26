@@ -45,17 +45,27 @@ extension PostEditorView {
         let showWarning = !targets.allSatisfy { $0.sendState != .failed }
         VStack(alignment: .leading, spacing: Constants.main.standardSpacing) {
             if let postToEdit {
-                ExpectedView(postToEdit.community) { community in
-                    FullyQualifiedLinkView(community, labelStyle: .medium)
-                        .padding(.horizontal, Constants.main.standardSpacing)
-                } placeholder: {
-                    Text(verbatim: .communityPlaceholder).redacted(reason: .placeholder)
+                HStack {
+                    ExpectedView(postToEdit.community) { community in
+                        FullyQualifiedLinkView(community, labelStyle: .medium)
+                            .padding(.horizontal, Constants.main.standardSpacing)
+                    } placeholder: {
+                        Text(verbatim: .communityPlaceholder).redacted(reason: .placeholder)
+                    }
+                    Spacer()
+                    if addMenuLocation == .topRow {
+                        addMenu
+                            .foregroundStyle(.themedAccent)
+                            .buttonStyle(PostEditorTargetButtonStyle())
+                    }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             } else {
                 ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in
                     HStack(spacing: Constants.main.standardSpacing) {
                         PostEditorTargetView(target: target, isMoreThanOneTarget: targets.count > 1)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .buttonStyle(PostEditorTargetButtonStyle())
                         if targets.count > 1 {
                             Button("Remove", icon: .general.close) {
                                 targets.remove(at: index)
@@ -65,9 +75,14 @@ extension PostEditorView {
                             .symbolRenderingMode(.hierarchical)
                             .imageScale(.large)
                             .labelStyle(.iconOnly)
+                        } else if addMenuLocation == .topRow {
+                            addMenu
+                                .foregroundStyle(.themedAccent)
+                                .buttonStyle(PostEditorTargetButtonStyle())
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if showWarning {
@@ -106,25 +121,35 @@ extension PostEditorView {
     @ViewBuilder
     var titleTextView: some View {
         VStack(spacing: Constants.main.standardSpacing) {
-            MarkdownTextEditor(
-                onChange: {
-                    // Avoid unnecessary view update
-                    if titleIsEmpty != $0.isEmpty {
-                        titleIsEmpty = $0.isEmpty
+            HStack(alignment: .top) {
+                MarkdownTextEditor(
+                    onChange: {
+                        // Avoid unnecessary view update
+                        if titleIsEmpty != $0.isEmpty {
+                            titleIsEmpty = $0.isEmpty
+                        }
+                        checkSlurFilter(text: $0, slurMatches: $titleSlurMatches, pendingTask: $titleSlurTask)
+                    },
+                    prompt: "Title",
+                    textView: titleUiTextView,
+                    font: .preferredFont(forTextStyle: .title2),
+                    content: {
+                        MarkdownEditorToolbarView(
+                            showing: .inlineOnly,
+                            textView: titleUiTextView,
+                            model: .init()
+                        )
                     }
-                    checkSlurFilter(text: $0, slurMatches: $titleSlurMatches, pendingTask: $titleSlurTask)
-                },
-                prompt: "Title",
-                textView: titleUiTextView,
-                font: .preferredFont(forTextStyle: .title2),
-                content: {
-                    MarkdownEditorToolbarView(
-                        showing: .inlineOnly,
-                        textView: titleUiTextView,
-                        model: .init()
-                    )
+                )
+                if addMenuLocation == .titleField {
+                    addMenu
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                        .buttonStyle(PostEditorTitleOverlayButtonStyle())
+                        .padding(.trailing, Constants.main.standardSpacing)
+                        .padding(.top, 6)
                 }
-            )
+            }
             .frame(
                 maxWidth: .infinity,
                 minHeight: minTitleEditorHeight,

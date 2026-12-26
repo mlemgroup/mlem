@@ -9,6 +9,10 @@ import ComponentViews
 import SwiftUI
 
 extension PostEditorView {
+    enum AddMenuLocation {
+        case toolbar, topRow, titleField
+    }
+
     @ToolbarContentBuilder
     var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
@@ -17,24 +21,31 @@ extension PostEditorView {
             }
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Menu("Add", icon: .general.add) {
-                Toggle("NSFW Tag", icon: .lemmy.tag, isOn: $hasNsfwTag)
-                if postToEdit == nil {
-                    Button("Crosspost", systemImage: "shuffle") {
-                        if let account = targets.last?.account {
-                            let newTarget: PostEditorTarget = .init(account: account, onAccountChange: checkSlurFilters)
-                            targets.append(newTarget)
-                            navigation.openSheet(.communityPicker(api: account.api, callback: { community in
-                                newTarget.community = community
-                            }))
-                        }
-                    }
-                }
+            if addMenuLocation == .toolbar {
+                addMenu
             }
             if self.sending {
                 ProgressView()
             } else {
                 sendButton
+            }
+        }
+    }
+
+    @ViewBuilder
+    var addMenu: some View {
+        Menu("Add", icon: .general.add) {
+            Toggle("NSFW Tag", icon: .lemmy.tag, isOn: $hasNsfwTag)
+            if postToEdit == nil {
+                Button("Crosspost", systemImage: "shuffle") {
+                    if let account = targets.last?.account {
+                        let newTarget: PostEditorTarget = .init(account: account, onAccountChange: checkSlurFilters)
+                        targets.append(newTarget)
+                        navigation.openSheet(.communityPicker(api: account.api, callback: { community in
+                            newTarget.community = community
+                        }))
+                    }
+                }
             }
         }
     }
@@ -47,5 +58,19 @@ extension PostEditorView {
         }
         .disabled(!canSubmit)
         .buttonStyle(.glassProminent)
+    }
+
+    var addMenuLocation: AddMenuLocation {
+        if toolbarVerticalEdge == nil {
+            .toolbar
+        } else if postToEdit != nil {
+            .topRow
+        } else if targets.count > 1 {
+            .titleField
+        } else if AccountsTracker.main.userAccounts.count <= 1 {
+            .topRow
+        } else {
+            .titleField
+        }
     }
 }
