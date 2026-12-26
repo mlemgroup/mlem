@@ -5,13 +5,9 @@
 //  Created by Sjmarf on 18/09/2023.
 //
 
-import Dependencies
+import ComponentViews
 import Haptics
 import SwiftUI
-
-enum DividerPlacement {
-    case top, bottom
-}
 
 struct BubblePickerItemFrame: Hashable {
     let width: CGFloat
@@ -31,7 +27,6 @@ struct BubblePicker<Value: Identifiable & Equatable & Hashable>: View {
     @Namespace var namespace
     
     let tabs: [Value]
-    let dividers: Set<DividerPlacement>
     let label: (Value) -> LocalizedStringResource
     let value: (Value) -> Int?
     
@@ -40,7 +35,6 @@ struct BubblePicker<Value: Identifiable & Equatable & Hashable>: View {
     init(
         _ tabs: [Value],
         selected: Binding<Value>,
-        withDividers: Set<DividerPlacement> = .init(),
         label: @escaping (Value) -> LocalizedStringResource,
         value: @escaping (Value) -> Int? = { _ in nil }
     ) {
@@ -49,7 +43,6 @@ struct BubblePicker<Value: Identifiable & Equatable & Hashable>: View {
         self._selected = selected
         self._currentTabIndex = .init(wrappedValue: initialIndex ?? 0)
         self.tabs = tabs
-        self.dividers = withDividers
         self.label = label
         self.value = value
         
@@ -63,10 +56,6 @@ struct BubblePicker<Value: Identifiable & Equatable & Hashable>: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            if dividers.contains(.top) {
-                Divider()
-            }
-            
             ScrollViewReader { scrollProxy in
                 ScrollView(.horizontal) {
                     buttonStack(scrollProxy: scrollProxy, isSelectionIndicator: false)
@@ -84,6 +73,7 @@ struct BubblePicker<Value: Identifiable & Equatable & Hashable>: View {
                         }
                 }
                 .scrollIndicators(.hidden)
+                .fadesAtVerticalBar()
                 .onChange(of: selected) {
                     let newIndex = tabs.firstIndex(of: selected) ?? 0
                     currentTabIndex = newIndex
@@ -92,10 +82,6 @@ struct BubblePicker<Value: Identifiable & Equatable & Hashable>: View {
                     }
                 }
                 .id(tabs.hashValue)
-            }
-            
-            if dividers.contains(.bottom) {
-                Divider()
             }
         }
     }
