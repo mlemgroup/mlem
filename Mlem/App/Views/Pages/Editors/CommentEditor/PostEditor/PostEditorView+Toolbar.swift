@@ -9,6 +9,10 @@ import ComponentViews
 import SwiftUI
 
 extension PostEditorView {
+    enum AddMenuLocation {
+        case toolbar, topRow, titleField
+    }
+
     @ToolbarContentBuilder
     var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
@@ -17,7 +21,9 @@ extension PostEditorView {
             }
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
-            addMenu
+            if addMenuLocation == .toolbar {
+                addMenu
+            }
             if self.sending {
                 ProgressView()
             } else {
@@ -52,5 +58,19 @@ extension PostEditorView {
         }
         .disabled(!canSubmit)
         .buttonStyle(.glassProminent)
+    }
+
+    var addMenuLocation: AddMenuLocation {
+        if toolbarVerticalEdge == nil {
+            .toolbar
+        } else if postToEdit != nil {
+            .topRow
+        } else if targets.count > 1 {
+            .titleField
+        } else if AccountsTracker.main.userAccounts.count <= 1 {
+            .topRow
+        } else {
+            .titleField
+        }
     }
 }

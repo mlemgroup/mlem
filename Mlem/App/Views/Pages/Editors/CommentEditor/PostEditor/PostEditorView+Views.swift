@@ -45,11 +45,17 @@ extension PostEditorView {
         let showWarning = !targets.allSatisfy { $0.sendState != .failed }
         VStack(alignment: .leading, spacing: Constants.main.standardSpacing) {
             if let postToEdit {
-                ExpectedView(postToEdit.community) { community in
-                    FullyQualifiedLinkView(community, labelStyle: .medium)
-                        .padding(.horizontal, Constants.main.standardSpacing)
-                } placeholder: {
-                    Text(verbatim: .communityPlaceholder).redacted(reason: .placeholder)
+                HStack {
+                    ExpectedView(postToEdit.community) { community in
+                        FullyQualifiedLinkView(community, labelStyle: .medium)
+                            .padding(.horizontal, Constants.main.standardSpacing)
+                    } placeholder: {
+                        Text(verbatim: .communityPlaceholder).redacted(reason: .placeholder)
+                    }
+                    Spacer()
+                    if addMenuLocation == .topRow {
+                        addMenu
+                    }
                 }
             } else {
                 ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in
@@ -65,6 +71,8 @@ extension PostEditorView {
                             .symbolRenderingMode(.hierarchical)
                             .imageScale(.large)
                             .labelStyle(.iconOnly)
+                        } else if addMenuLocation == .topRow {
+                            addMenu
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,25 +114,30 @@ extension PostEditorView {
     @ViewBuilder
     var titleTextView: some View {
         VStack(spacing: Constants.main.standardSpacing) {
-            MarkdownTextEditor(
-                onChange: {
-                    // Avoid unnecessary view update
-                    if titleIsEmpty != $0.isEmpty {
-                        titleIsEmpty = $0.isEmpty
+            HStack {
+                MarkdownTextEditor(
+                    onChange: {
+                        // Avoid unnecessary view update
+                        if titleIsEmpty != $0.isEmpty {
+                            titleIsEmpty = $0.isEmpty
+                        }
+                        checkSlurFilter(text: $0, slurMatches: $titleSlurMatches, pendingTask: $titleSlurTask)
+                    },
+                    prompt: "Title",
+                    textView: titleUiTextView,
+                    font: .preferredFont(forTextStyle: .title2),
+                    content: {
+                        MarkdownEditorToolbarView(
+                            showing: .inlineOnly,
+                            textView: titleUiTextView,
+                            model: .init()
+                        )
                     }
-                    checkSlurFilter(text: $0, slurMatches: $titleSlurMatches, pendingTask: $titleSlurTask)
-                },
-                prompt: "Title",
-                textView: titleUiTextView,
-                font: .preferredFont(forTextStyle: .title2),
-                content: {
-                    MarkdownEditorToolbarView(
-                        showing: .inlineOnly,
-                        textView: titleUiTextView,
-                        model: .init()
-                    )
+                )
+                if addMenuLocation == .titleField {
+                    addMenu
                 }
-            )
+            }
             .frame(
                 maxWidth: .infinity,
                 minHeight: minTitleEditorHeight,
