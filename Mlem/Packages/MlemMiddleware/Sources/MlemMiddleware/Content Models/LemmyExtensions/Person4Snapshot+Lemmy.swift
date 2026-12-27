@@ -27,7 +27,7 @@ extension Person4Snapshot {
             showScores: showScores,
             showBotAccounts: user.showBotAccounts,
             showReadPosts: user.showReadPosts,
-            discussionLanguageIds: .init(userInfo.discussionLanguages.filter { $0 != 0 }),
+            discussionLanguageIds: .init(userInfo.discussionLanguages.filter { $0 != .undefinedLanguageId }),
             emailVerified: user.emailVerified,
             acceptedApplication: user.acceptedApplication,
             openLinksInNewTab: user.openLinksInNewTab,
