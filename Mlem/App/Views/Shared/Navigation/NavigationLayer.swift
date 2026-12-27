@@ -240,13 +240,17 @@ class NavigationLayer: Identifiable {
         api: ApiClient
     ) async throws -> UploadConfirmationView.Outcome {
         if Settings.get(\.behavior_confirmImageUploads) {
-            return await withCheckedContinuation { continuation in
+            let outcome = await withCheckedContinuation { continuation in
                 openSheet(.confirmUpload(
                     imageManager: imageUploadManager,
                     uploadApi: api,
                     callback: { continuation.resume(returning: $0) }
                 ))
             }
+            if outcome == .cancelled {
+                imageUploadManager.clear()
+            }
+            return outcome
         } else {
             try await imageUploadManager.upload(api: api)
             return .uploaded
