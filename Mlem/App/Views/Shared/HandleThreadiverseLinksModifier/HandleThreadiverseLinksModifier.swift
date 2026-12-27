@@ -15,8 +15,7 @@ struct HandleThreadiverseLinksModifier: ViewModifier {
     @Environment(ToastModel.self) var toastModel
     @Environment(AppState.self) var appState
     
-    @State private var showingEmailAlert = false
-    @State private var pendingMailtoURL: URL?
+    @State var pendingMailToUrl: URL?
 
     private static let instanceMultiplexerDomains: Set<String> = [
         "lemmyverse.link",
@@ -33,14 +32,12 @@ struct HandleThreadiverseLinksModifier: ViewModifier {
                     _ = didReceiveURL(url)
                 }
             }
-            .alert("Open Mail App", isPresented: $showingEmailAlert) {
+            .alert("Open Mail App", item: $pendingMailToUrl) { url in
                 Button("Cancel", role: .cancel) {}
                 Button("Open") {
-                    if let url = pendingMailtoURL {
-                        UIApplication.shared.open(url)
-                    }
+                    UIApplication.shared.open(url)
                 }
-            } message: {
+            } message: { _ in
                 Text("Would you like to open this email address in your mail app?")
             }
     }

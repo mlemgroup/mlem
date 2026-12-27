@@ -41,21 +41,18 @@ extension HandleThreadiverseLinksModifier {
         
         // For common email domains, show an alert asking if user wants to open mail app
         if Self.emailDomains.contains(host) {
-            pendingMailtoURL = url
-            showingEmailAlert = true
+            pendingMailToUrl = url
         } else if isThreadiverseHost(host) {
             // If it's a Lemmy host, try to resolve as a Lemmy user
             Task {
                 await showToastAndResolve(url: URL(string: "https://\(host)/u/\(user)")!) { _ in
                     // If resolution fails, show email alert as fallback
-                    pendingMailtoURL = url
-                    showingEmailAlert = true
+                    pendingMailToUrl = url
                 }
             }
         } else {
             // If it's neither a common email domain nor a Lemmy host, show email alert
-            pendingMailtoURL = url
-            showingEmailAlert = true
+            pendingMailToUrl = url
         }
     }
 }
