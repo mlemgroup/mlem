@@ -124,7 +124,6 @@ extension PersonView {
             BubblePicker(
                 tabs(person: person),
                 selected: $selectedTab,
-                withDividers: [],
                 label: \.label,
                 value: { tab in
                     switch tab {

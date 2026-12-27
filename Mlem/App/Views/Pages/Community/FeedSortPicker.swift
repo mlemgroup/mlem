@@ -5,6 +5,7 @@
 //  Created by Sjmarf on 10/08/2024.
 //
 
+import ComponentViews
 import Icons
 import MlemMiddleware
 import SwiftUI
