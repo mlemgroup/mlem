@@ -65,7 +65,13 @@ struct HandleThreadiverseLinksModifier: ViewModifier {
     @MainActor func didReceiveURL(_ url: URL) -> OpenURLAction.Result {
         // TODO: Consider handling links to alternative frontends such as `old.lemmy.world` or `oldsh.itjust.works`.
         
-        guard let scheme = url.scheme else {
+        switch url.scheme {
+        case "http", "https":
+            return handleHttpUrl(url)
+        case "mailto":
+            handleMailToUrl(url)
+            return .handled
+        case nil:
             // LemmyMarkdownUI parses the `/c/comm@example.com` and `!comm@example.com` link formats into regular links,
             // so those don't need to be handled in this method. However, it doesn't parse links written in the format
             // [Some text](/c/comm@example.com), which is a format that lemmy-ui supports. Those links are handled here.
@@ -79,23 +85,20 @@ struct HandleThreadiverseLinksModifier: ViewModifier {
             
             openLinkAsWebsite(url: url)
             return .handled
+        default:
+            openLinkAsWebsite(url: url)
+            return .handled
+        }
+    }
+
+    func handleHttpUrl(_ url: URL) -> OpenURLAction.Result {
+        guard let host = url.host() else {
+            openLinkAsWebsite(url: url)
+            return .handled
         }
 
         if url.host() == "canvas.fediverse.events" {
             handleCanvasLink(url: url)
-            return .handled
-        }
-        
-        // `user@example.com` isn't recognised by Lemmy, and doesn't appear as a clickable link in lemmy-ui.
-        // The *correct* syntax is `@user@example.com`, but occasionally someone doesn't know this and
-        // types `user@example.com` instead. We handle this case by attempting to parse as a Lemmy link, and
-        // falling back to opening the Mail app if that fails.
-        if scheme == "mailto" {
-            if parseEmail(url: url) { return .handled }
-        }
-        
-        guard let host = url.host(), scheme.starts(with: "http") else {
-            openLinkAsWebsite(url: url)
             return .handled
         }
         
@@ -193,9 +196,17 @@ struct HandleThreadiverseLinksModifier: ViewModifier {
         }
     }
     
-    func parseEmail(url: URL) -> Bool {
+    func handleMailToUrl(_ url: URL) {
+        // `user@example.com` isn't recognised by Lemmy, and doesn't appear as a clickable link in lemmy-ui.
+        // The *correct* syntax is `@user@example.com`, but occasionally someone doesn't know this and
+        // types `user@example.com` instead. We handle this case by attempting to parse as a Lemmy link, and
+        // falling back to opening the Mail app if that fails.
+
         let parts = url.absoluteString.trimmingPrefix("mailto:").split(separator: "@")
-        guard parts.count == 2 else { return false }
+        guard parts.count == 2 else {
+            toastModel.add(.failure("Failed to parse email"))
+            return
+        }
         let user = String(parts[0])
         let host = String(parts[1])
         
@@ -217,8 +228,6 @@ struct HandleThreadiverseLinksModifier: ViewModifier {
             pendingMailtoURL = url
             showingEmailAlert = true
         }
-        
-        return true
     }
 
     func handleCanvasLink(url: URL) {
