@@ -29,12 +29,12 @@ internal struct SettingsSquircleView<Content: View>: View {
                     }
                 }
                 .background {
-                    if proxy.size.height > 30 {
-                        content()
-                            .foregroundStyle(.tint)
-                            .blur(radius: 3)
-                            .blendMode(.multiply)
-                    }
+                    content()
+                        .foregroundStyle(.tint)
+                        .blur(radius: 1)
+                        .blendMode(.multiply)
+                        .opacity(0.9)
+                        .offset(y: 1)
                 }
                 .font(.system(size: proxy.size.width * 0.64))
                 .symbolVariant(.fill)
