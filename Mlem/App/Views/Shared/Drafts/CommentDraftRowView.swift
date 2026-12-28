@@ -20,48 +20,60 @@ struct CommentDraftRowView: View {
     var onDelete: (() -> Void)?
     
     var body: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading) {
-                authorAndTarget
-                
-                Text(draft.text)
-                    .lineLimit(1)
-                
-                Text(draft.touched.formatted())
-                    .font(.footnote)
-                    .foregroundStyle(.themedSecondary)
+        VStack(alignment: .leading, spacing: Constants.main.standardSpacing) {
+            HStack(alignment: .top) {
+                draftDetails
+                Spacer()
+                delete
             }
-            Spacer()
-            delete
+            if let target = draft.target {
+                targetPreview(target: target)
+            }
+            touched
         }
     }
     
-    var authorAndTarget: some View {
-        VStack(alignment: .leading) {
+    @ViewBuilder
+    var draftDetails: some View {
+        VStack(alignment: .leading, spacing: Constants.main.compactSpacing) {
             if let author = draft.author {
                 FullyQualifiedLabelView(author, labelStyle: .small)
                     .id(author.actorId) // otherwise the icon doesn't update
             }
             
-            if !inline, let target = draft.target {
-                switch target {
-                case let .post(post):
-                    HStack(spacing: 0) {
-                        Text(String(localized: "Post to") + " ")
-                        ExpectedView(post.community) { community in
-                            FullyQualifiedLabelView(community, labelStyle: .small)
-                        }
-                    }
-                case let .comment(comment):
-                    HStack(spacing: 0) {
-                        Text(String(localized: "Reply to") + " ")
-                        ExpectedView(comment.creator) { creator in
-                            FullyQualifiedLabelView(creator, labelStyle: .small)
-                        }
-                    }
+            Text(draft.text)
+                .lineLimit(1)
+        }
+    }
+    
+    @ViewBuilder
+    func targetPreview(target: CommentDraft.Target) -> some View {
+        VStack(alignment: .leading, spacing: Constants.main.compactSpacing) {
+            switch target {
+            case let .post(post):
+                Text("Replying to post:")
+                    .italic()
+                    .foregroundStyle(.themedSecondary)
+                    .font(.footnote)
+                ExpectedView(post.community) { community in
+                    FooterLinkView(title: post.title, subtitle: community.fullName)
+                }
+            case let .comment(comment):
+                Text("Replying to comment:")
+                    .italic()
+                    .foregroundStyle(.themedSecondary)
+                    .font(.footnote)
+                ExpectedView(comment.community) { community in
+                    FooterLinkView(title: comment.content.string, subtitle: community.fullName)
                 }
             }
         }
+    }
+    
+    var touched: some View {
+        Text(draft.touched.formatted())
+            .font(.footnote)
+            .foregroundStyle(.themedSecondary)
     }
     
     var delete: some View {

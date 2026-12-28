@@ -11811,9 +11811,6 @@
         }
       }
     },
-    "Post to" : {
-
-    },
     "Post unavailable" : {
       "localizations" : {
         "es" : {
@@ -13533,7 +13530,10 @@
         }
       }
     },
-    "Reply to" : {
+    "Replying to comment:" : {
+
+    },
+    "Replying to post:" : {
 
     },
     "Report" : {
