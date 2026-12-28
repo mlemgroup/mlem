@@ -60,6 +60,9 @@ extension PostEditorView {
         .buttonStyle(.glassProminent)
     }
 
+    // On iPhone Duo, there isn't enough room in the tooblar for the "add" button,
+    // so we move it elsewhere, depending on where there's space.
+    // See the screenshots on this PR: https://github.com/mlemgroup/mlem/pull/3190
     var addMenuLocation: AddMenuLocation {
         if toolbarVerticalEdge == nil {
             .toolbar
