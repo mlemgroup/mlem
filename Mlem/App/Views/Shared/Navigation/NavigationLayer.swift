@@ -85,8 +85,14 @@ class NavigationLayer: Identifiable {
 
     func isShowingInDetailLayer(_ page: NavigationPage) -> Bool {
         guard case let .post(post, _, _, _) = page,
-              case let .post(selectedPost, _, _, _) = detailLayer?.root.page else { return false }
+              case let .post(selectedPost, _, _, _) = detailLayer?.topPostPage else { return false }
         return post.actorId == selectedPost.actorId
+    }
+
+    private var topPostPage: NavigationPage? {
+        (path.reversed().map(\.page) + [root.page]).first {
+            if case .post = $0 { true } else { false }
+        }
     }
 
     /// Replaces the current top level page with the given NavigationPage. Useful for redirecting from interim

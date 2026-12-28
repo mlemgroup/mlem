@@ -13,7 +13,7 @@ class TabReselectTracker {
     var blockTabSwitch: Bool = false
     private(set) var flag: Bool = false
     var consumers: Int = 0
-    var detailClaims: Set<UUID> = []
+    @ObservationIgnored var detailClaims: Set<UUID> = []
 
     static var main: TabReselectTracker = .init()
 

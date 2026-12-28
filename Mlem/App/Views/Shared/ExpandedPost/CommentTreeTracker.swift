@@ -71,6 +71,11 @@ class CommentTreeTracker: Hashable {
     func load(ensuringPresenceOf ensuredComment: (any CommentResolvable)? = nil) async {
         guard loadingState == .idle else { return }
         loadingState = .loading
+        await Task { await performLoad(ensuringPresenceOf: ensuredComment) }.value
+    }
+
+    @MainActor
+    private func performLoad(ensuringPresenceOf ensuredComment: (any CommentResolvable)?) async {
         do {
             var newComments = try await fetchComments()
 

@@ -26,6 +26,7 @@ struct PostNavigationLink<Label: View>: View {
             label()
                 .palette(isSelected ? palette.selectedPost : palette)
                 .environment(\.unselectedPostPalette, isSelected ? palette : nil)
+                .animation(isSelected ? nil : .default, value: isSelected)
                 .contentShape(.rect)
                 .onTapGesture { navigation.push(page) }
                 .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)

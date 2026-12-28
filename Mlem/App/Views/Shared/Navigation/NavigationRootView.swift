@@ -19,7 +19,6 @@ struct NavigationSplitRootView: View {
     
     @State var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var splitViewController: UISplitViewController?
-    @State private var isPoppingPostPath = false
     @State private var isDetailPendingClear = false
 
     @State private var preferredColumn = NavigationSplitViewColumn.detail
@@ -80,17 +79,22 @@ struct NavigationSplitRootView: View {
             columnVisibility: $columnVisibility,
             preferredCompactColumn: $preferredColumn,
             sidebar: {
-                NavigationLayerView(layer: sidebarLayer, hasSheetModifiers: false, onFrameAppear: sidebarFrameAppeared)
+                NavigationLayerView(layer: sidebarLayer, hasSheetModifiers: false)
                     .navigationSplitViewColumnWidth(min: 320, ideal: 420, max: 600)
                     .environment(\.sidebarPresentationMode, .stacked)
             },
             detail: {
-                NavigationLayerView(layer: postLayer, hasSheetModifiers: false)
+                NavigationLayerView(layer: postLayer, hasSheetModifiers: false, onRootDisappear: postRootDisappeared)
                     .animation(nil, value: hasSelectedPost)
             }
         )
         .onChange(of: postLayer.root.updateCountHash) {
             preferredColumn = hasSelectedPost ? .detail : .sidebar
+        }
+        .onChange(of: horizontalSizeClass) {
+            if horizontalSizeClass == .regular {
+                isDetailPendingClear = false
+            }
         }
         .onChange(of: sidebarLayer.path.count) {
             if horizontalSizeClass == .compact {
@@ -109,33 +113,27 @@ struct NavigationSplitRootView: View {
                 }
             }
         }
-        .onChange(of: postLayer.path.count) { oldCount, newCount in
-            if newCount < oldCount {
-                isPoppingPostPath = true
-                Task { @MainActor in
-                    isPoppingPostPath = false
-                }
-            }
-        }
         .onChange(of: preferredColumn) {
             if preferredColumn == .detail {
                 isDetailPendingClear = false
             } else if horizontalSizeClass == .compact {
-                if isPoppingPostPath, hasSelectedPost {
-                    isDetailPendingClear = true
-                } else {
-                    withAnimation {
-                        sidebarLayer.clearDetailLayer()
-                    }
-                }
+                isDetailPendingClear = hasSelectedPost
+            } else if horizontalSizeClass == .regular, hasSelectedPost {
+                preferredColumn = .detail
             }
         }
     }
 
-    private func sidebarFrameAppeared() {
-        guard isDetailPendingClear, horizontalSizeClass == .compact else { return }
-        isDetailPendingClear = false
-        sidebarLayer.clearDetailLayer()
+    private func postRootDisappeared() {
+        guard isDetailPendingClear else { return }
+        Task { @MainActor in
+            guard isDetailPendingClear,
+                  postLayer.path.isEmpty,
+                  splitViewController?.isCollapsed == true,
+                  splitViewController?.view.window != nil else { return }
+            isDetailPendingClear = false
+            sidebarLayer.clearDetailLayer()
+        }
     }
 
     var hasSelectedPost: Bool {
