@@ -75,7 +75,7 @@ public class PieFedConnection: InstanceConnection {
         } catch {
             switch error {
             case let RestError.response(response, statusCode: code):
-                throw ApiClientError(piefedMessage: response, statusCode: code, hasToken: self.token != nil)
+                throw ApiClientError(piefedMessage: response, statusCode: code, hasToken: token != nil)
             default:
                 throw ApiClientError(from: error)
             }
