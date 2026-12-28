@@ -94,6 +94,9 @@ struct NavigationSplitRootView: View {
         .onChange(of: horizontalSizeClass) {
             if horizontalSizeClass == .regular {
                 isDetailPendingClear = false
+                if postLayer.isDeselected {
+                    sidebarLayer.clearDetailLayer()
+                }
             }
         }
         .onChange(of: sidebarLayer.path.count) {
@@ -132,12 +135,14 @@ struct NavigationSplitRootView: View {
                   splitViewController?.isCollapsed == true,
                   splitViewController?.view.window != nil else { return }
             isDetailPendingClear = false
-            sidebarLayer.clearDetailLayer()
+            postLayer.isDeselected = true
         }
     }
 
     var hasSelectedPost: Bool {
-        if case .noPostSelected = postLayer.root.page { false } else { true }
+        if postLayer.isDeselected { return false }
+        if case .noPostSelected = postLayer.root.page { return false }
+        return true
     }
 
     private static func showSidebarIfHidden(in splitViewController: UISplitViewController) {

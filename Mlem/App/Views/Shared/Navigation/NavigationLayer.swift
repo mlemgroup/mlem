@@ -26,6 +26,8 @@ class NavigationLayer: Identifiable {
 
     var rootViewPresentationDetent: PresentationDetent 
 
+    var isDeselected: Bool = false
+
     // Used by ActionSheet
     var rootChangePending: Bool = false
     
@@ -65,6 +67,7 @@ class NavigationLayer: Identifiable {
     @MainActor
     private func openInDetailLayer(_ page: NavigationPage) -> Bool {
         guard let detailLayer, let detailPage = page.detailPage else { return false }
+        detailLayer.isDeselected = false
         detailLayer.popToRoot()
         detailLayer.replace(detailPage)
         return true
@@ -79,12 +82,14 @@ class NavigationLayer: Identifiable {
 
     @MainActor
     func clearDetailLayer() {
+        detailLayer?.isDeselected = false
         detailLayer?.popToRoot()
         detailLayer?.replace(.noPostSelected)
     }
 
     func isShowingInDetailLayer(_ page: NavigationPage) -> Bool {
         guard case let .post(post, _, _, _) = page,
+              detailLayer?.isDeselected == false,
               case let .post(selectedPost, _, _, _) = detailLayer?.topPostPage else { return false }
         return post.actorId == selectedPost.actorId
     }
