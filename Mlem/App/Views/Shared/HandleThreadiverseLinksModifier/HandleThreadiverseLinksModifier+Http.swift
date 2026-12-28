@@ -78,19 +78,7 @@ extension HandleThreadiverseLinksModifier {
                 return .community(CommunityStub(api: appState.firstApi, url: url))
             }
         case "post":
-            // Handles links that look like this:
-            // https://piefed.social/post/2376868#comment_12898985
-            if let fragment = url.fragment()?.trimmingPrefix("comment_") {
-                let newUrl = url.removingPathComponents().appendingPathComponent("comment/\(fragment)")
-                return .comment(CommentStub(api: appState.firstApi, url: newUrl))
-            } else if components.count == 2 {
-                return .post(PostStub(api: appState.firstApi, url: url))
-            } else if components.count == 3 || (components.count == 4 && components[2] == "comment") {
-                let newUrl = url.removingPathComponents().appendingPathComponent("comment/\(url.lastPathComponent)")
-                return .comment(CommentStub(api: appState.firstApi, url: newUrl))
-            } else {
-                return nil
-            }
+            return handlePostLink(url: url)
         case "comment":
             return .comment(CommentStub(api: appState.firstApi, url: url))
         case "community":
@@ -106,6 +94,23 @@ extension HandleThreadiverseLinksModifier {
             guard let handle = try? PersonHandle(username: components[2], host: components[3]) else { return nil }
             return .person(.init(api: appState.firstApi, handle: handle))
         default:
+            return nil
+        }
+    }
+
+    private func handlePostLink(url: URL) -> ContentStub? {
+        // Handles links that look like this:
+        // https://piefed.social/post/2376868#comment_12898985
+        let components = Array(url.pathComponents.dropFirst())
+        if let fragment = url.fragment()?.trimmingPrefix("comment_") {
+            let newUrl = url.removingPathComponents().appendingPathComponent("comment/\(fragment)")
+            return .comment(CommentStub(api: appState.firstApi, url: newUrl))
+        } else if components.count == 2 {
+            return .post(PostStub(api: appState.firstApi, url: url))
+        } else if components.count == 3 || (components.count == 4 && components[2] == "comment") {
+            let newUrl = url.removingPathComponents().appendingPathComponent("comment/\(url.lastPathComponent)")
+            return .comment(CommentStub(api: appState.firstApi, url: newUrl))
+        } else {
             return nil
         }
     }
