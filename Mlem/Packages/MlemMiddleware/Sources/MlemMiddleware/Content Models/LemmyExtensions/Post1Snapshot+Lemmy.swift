@@ -6,12 +6,18 @@
 //
 
 import Foundation
+import UniformTypeIdentifiers
 
 extension Post1Snapshot {
     init(from post: LemmyPost) throws(ApiClientError) {
         guard let published = post.publishedAt ?? post.published else {
             throw .responseMissingRequiredData("LemmyPost published")
         }
+
+        let linkIsMedia: Bool? = post.urlContentType
+            .flatMap { $0.split(separator: ";").first }
+            .flatMap { UTType(mimeType: $0.trimmingCharacters(in: .whitespaces)) }
+            .map(\.isSupportedMedia)
 
         self.init(
             actorId: post.apId,
@@ -22,6 +28,7 @@ extension Post1Snapshot {
             title: post.name,
             content: post.body,
             linkUrl: post.linkUrl,
+            linkIsMedia: linkIsMedia,
             embed: post.embed,
             poll: nil,
             nsfw: post.nsfw,
