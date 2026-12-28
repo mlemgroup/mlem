@@ -106,6 +106,7 @@ struct PostDetailsView: View {
                         ])
                     }
                     entry(.init("Content", value: post.content, copyable: true))
+                    entry(.init("Type", value: String(localized: post.type.label)))
                     entry(.init("Link URL", value: post.linkUrl, copyable: true))
                     entry(.init("Thumbnail URL", value: post.thumbnailUrl, copyable: true))
                     embed(post.embed)
