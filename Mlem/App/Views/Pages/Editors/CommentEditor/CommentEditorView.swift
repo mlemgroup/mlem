@@ -377,7 +377,7 @@ struct CommentEditorView: View {
             DisclosureGroup("^[\(availableDrafts.count) Draft](inflect: true)") {
                 VStack {
                     ForEach(availableDrafts, id: \.draftId) { draft in
-                        CommentDraftRowView(draft: draft, active: self.draft?.draftId == draft.draftId, inline: true) {
+                        CommentDraftRowView(draft: draft, inline: true) {
                             self.availableDrafts?.removeAll { $0.draftId == draft.draftId }
                             if draft.draftId == self.draft?.draftId {
                                 self.draft = nil

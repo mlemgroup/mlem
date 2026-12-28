@@ -15,18 +15,17 @@ struct CommentDraftRowView: View {
     @Environment(AppState.self) var appState
     
     @State var draft: CommentDraft
-    let active: Bool
     let inline: Bool
     var onDelete: (() -> Void)?
     
     var body: some View {
-        VStack(alignment: .leading, spacing: Constants.main.standardSpacing) {
+        VStack(alignment: .leading, spacing: inline ? Constants.main.compactSpacing : Constants.main.standardSpacing) {
             HStack(alignment: .top) {
                 draftDetails
                 Spacer()
                 delete
             }
-            if let target = draft.target {
+            if !inline, let target = draft.target {
                 targetPreview(target: target)
             }
             touched
@@ -36,7 +35,7 @@ struct CommentDraftRowView: View {
     @ViewBuilder
     var draftDetails: some View {
         VStack(alignment: .leading, spacing: Constants.main.compactSpacing) {
-            if let author = draft.author {
+            if !inline, let author = draft.author {
                 FullyQualifiedLabelView(author, labelStyle: .small)
                     .id(author.actorId) // otherwise the icon doesn't update
             }

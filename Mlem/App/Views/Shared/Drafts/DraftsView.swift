@@ -30,7 +30,7 @@ struct DraftsView: View {
         ScrollView {
             VStack(spacing: Constants.main.standardSpacing) {
                 ForEach(draftsTracker.commentDrafts, id: \.draftId) { draft in
-                    CommentDraftRowView(draft: draft, active: false, inline: false)
+                    CommentDraftRowView(draft: draft, inline: false)
                 }
                 .padding(Constants.main.standardSpacing)
                 .background(.themedSecondaryGroupedBackground, in: .rect(cornerRadius: Constants.main.standardSpacing))
