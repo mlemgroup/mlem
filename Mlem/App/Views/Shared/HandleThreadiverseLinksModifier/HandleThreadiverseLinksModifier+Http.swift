@@ -59,6 +59,7 @@ extension HandleThreadiverseLinksModifier {
         return .handled
     }
 
+    // swiftlint:disable:next cyclomatic_complexity
     func createStub(url: URL) -> ContentStub? {
         let components = Array(url.pathComponents.dropFirst())
         if components.isEmpty, let host = url.host() {
@@ -92,6 +93,18 @@ extension HandleThreadiverseLinksModifier {
             }
         case "comment":
             return .comment(CommentStub(api: appState.firstApi, url: url))
+        case "community":
+            // E.g.
+            // https://nord.pub/community/lookup/games/lemmy.world
+            guard components.count == 4, components[1] == "lookup" else { return nil }
+            guard let handle = try? CommunityHandle(username: components[2], host: components[3]) else { return nil }
+            return .community(.init(api: appState.firstApi, handle: handle))
+        case "user":
+            // E.g.
+            // https://nord.pub/user/lookup/sjmarf/lemmy.ml
+            guard components.count == 4, components[1] == "lookup" else { return nil }
+            guard let handle = try? PersonHandle(username: components[2], host: components[3]) else { return nil }
+            return .person(.init(api: appState.firstApi, handle: handle))
         default:
             return nil
         }
