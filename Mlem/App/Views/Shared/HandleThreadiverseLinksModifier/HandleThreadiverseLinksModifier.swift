@@ -42,6 +42,11 @@ struct HandleThreadiverseLinksModifier: ViewModifier {
         switch url.scheme {
         case "http", "https":
             return handleHttpUrl(url)
+        case "mlem-handle":
+            if let stub = handleMlemHandleUrl(url) {
+                navigation.push(.stub(stub))
+            }
+            return .handled
         case "mailto":
             handleMailToUrl(url)
             return .handled
