@@ -77,7 +77,6 @@ public final class Person:
     public var showScores: ExpectedValue<Bool>
     public var showBotAccounts: ExpectedValue<Bool>
     public var showReadPosts: ExpectedValue<Bool>
-    public var discussionLanguageIds: ExpectedValue<Set<Int>>
     public var emailVerified: ExpectedValue<Bool>
     public var acceptedApplication: ExpectedValue<Bool>
     public var openLinksInNewTab: ExpectedValue<Bool?>
@@ -89,6 +88,11 @@ public final class Person:
     public var enableKeyboardNavigation: ExpectedValue<Bool?>
     public var enableAnimatedImages: ExpectedValue<Bool?>
     public var collapseBotComments: ExpectedValue<Bool?>
+
+    // Private; the computed `discussionLanguageIds` should be used instead.
+    // On Lemmy 0.19 and PieFed, `discussionLanguageIdsInternal` is [] when no filters are applied.
+    // On Lemmy 1.0 and later, `discussionLanguageIdsInternal` contains every language ID when no filters are applied.
+    private var discussionLanguageIdsInternal: ExpectedValue<Set<Int>>
     
     public init(api: ApiClient, properties: PersonProperties) {
         self.api = api
@@ -131,7 +135,7 @@ public final class Person:
         self.showScores = dummyExpectedValue(properties.showScores)
         self.showBotAccounts = dummyExpectedValue(properties.showBotAccounts)
         self.showReadPosts = dummyExpectedValue(properties.showReadPosts)
-        self.discussionLanguageIds = dummyExpectedValue(properties.discussionLanguageIds)
+        self.discussionLanguageIdsInternal = dummyExpectedValue(properties.discussionLanguageIds)
         self.emailVerified = dummyExpectedValue(properties.emailVerified)
         self.acceptedApplication = dummyExpectedValue(properties.acceptedApplication)
         self.openLinksInNewTab = dummyExpectedValue(properties.openLinksInNewTab)
@@ -165,7 +169,7 @@ public final class Person:
         self.showScores = expectedValue(properties.showScores)
         self.showBotAccounts = expectedValue(properties.showBotAccounts)
         self.showReadPosts = expectedValue(properties.showReadPosts)
-        self.discussionLanguageIds = expectedValue(properties.discussionLanguageIds)
+        self.discussionLanguageIdsInternal = expectedValue(properties.discussionLanguageIds)
         self.emailVerified = expectedValue(properties.emailVerified)
         self.acceptedApplication = expectedValue(properties.acceptedApplication)
         self.openLinksInNewTab = expectedValue(properties.openLinksInNewTab)
@@ -209,7 +213,7 @@ public final class Person:
         updateIfChanged(\.showScores.value_, properties.showScores)
         updateIfChanged(\.showBotAccounts.value_, properties.showBotAccounts)
         updateIfChanged(\.showReadPosts.value_, properties.showReadPosts)
-        updateIfChanged(\.discussionLanguageIds.value_, properties.discussionLanguageIds)
+        updateIfChanged(\.discussionLanguageIdsInternal.value_, properties.discussionLanguageIds)
         updateIfChanged(\.emailVerified.value_, properties.emailVerified)
         updateIfChanged(\.acceptedApplication.value_, properties.acceptedApplication)
         updateIfChanged(\.openLinksInNewTab.value_, properties.openLinksInNewTab)
@@ -233,6 +237,23 @@ public final class Person:
     }
     
     // MARK: Upgrades
+
+    /// When no filters are applied, returns []. Otherwise, returns the allowed languages.
+    public var discussionLanguageIds: ExpectedValue<Set<Int>> {
+        let value: Set<Int>?
+
+        if let ids = self.discussionLanguageIdsInternal.value_, let languageCount = self.api.myInstance?.allLanguages.value_?.count {
+            // See the comment on `discussionLanguageIdsInternal`
+            value = languageCount == ids.count ? [] : ids
+        } else {
+            value = nil
+        }
+
+        return .init(value: value) {
+            try await self.api.ensureContextPresence()
+            try await self.upgrade()
+        }
+    }
     
     public func upgrade() async throws {
         try await updateQueue.upgrade()
@@ -475,7 +496,7 @@ public extension Person {
            let sendNotificationsToEmail = self.sendNotificationsToEmail.value,
            let showBotAccounts = self.showBotAccounts.value,
            let showReadPosts = self.showReadPosts.value,
-           let discussionLanguages = self.discussionLanguageIds.value,
+           let discussionLanguages = self.discussionLanguageIdsInternal.value,
            let openLinksInNewTab = self.openLinksInNewTab.value,
            let blurNsfw = self.blurNsfw.value,
            let autoExpandImages = self.autoExpandImages.value,
