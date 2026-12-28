@@ -37,35 +37,6 @@ public extension Post {
 // MARK: ImagePrefetchProviding
 
 extension Post: ImagePrefetchProviding {
-    public var type: PostType {
-        if let poll {
-            return .poll(poll)
-        }
-        // post with URL: image, embedded, or link
-        if let linkUrl {
-            if let embeddedMediaUrl {
-                return .embedded(embeddedMediaUrl, originalLink: linkUrl)
-            }
-            
-            if linkIsMedia == true {
-                return .media(linkUrl)
-            }
-
-            // if image, return image link, otherwise return thumbnail
-            if linkUrl.isMedia {
-                return .media(linkUrl)
-            }
-            return .link(.init(content: linkUrl, thumbnail: thumbnailUrl, label: embed?.title ?? title))
-        }
-
-        // otherwise text, but post.body needs to be present, even if it's an empty string
-        if let postBody = content {
-            return .text(postBody)
-        }
-
-        return .titleOnly
-    }
-    
     func parseLoopEmbeds() async {
         if let loopsUrl = await linkUrl?.parseEmbeddedLoops() {
             _ = await Task { @MainActor in

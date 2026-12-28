@@ -243,6 +243,35 @@ public class Post:
         let stub = PostStub(api: api, url: allResolvableUrls[0])
         return try await stub.getPost() as! Self
     }
+
+    public var type: PostType {
+        if let poll {
+            return .poll(poll)
+        }
+        // post with URL: image, embedded, or link
+        if let linkUrl {
+            if let embeddedMediaUrl {
+                return .embedded(embeddedMediaUrl, originalLink: linkUrl)
+            }
+            
+            if linkIsMedia == true {
+                return .media(linkUrl)
+            }
+
+            // if image, return image link, otherwise return thumbnail
+            if linkUrl.isMedia {
+                return .media(linkUrl)
+            }
+            return .link(.init(content: linkUrl, thumbnail: thumbnailUrl, label: embed?.title ?? title))
+        }
+
+        // otherwise text, but post.body needs to be present, even if it's an empty string
+        if let postBody = content {
+            return .text(postBody)
+        }
+
+        return .titleOnly
+    }
 }
 
 // MARK: - Computed
