@@ -125,6 +125,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(account is UserSession ? account.account.nickname : "Guest")
                         .font(.title2)
+                        .fontWeight(.semibold)
                     Text(accountSettingsLinkSubtitle)
                         .foregroundStyle(.secondary)
                         .font(.caption)
