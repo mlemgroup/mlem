@@ -71,6 +71,15 @@ class CommentTreeTracker: Hashable {
     func load(ensuringPresenceOf ensuredComment: (any CommentResolvable)? = nil) async {
         guard loadingState == .idle else { return }
         loadingState = .loading
+        // The load runs in an unstructured Task so it isn't cancelled along with the caller's task.
+        // ExpandedPostView's .task can be cancelled right after this sets .loading (e.g. the view briefly
+        // disappears and reappears in the split view). Cancelling the fetch would leave loadingState stuck
+        // on .loading, and the idle guard above would then block every later load attempt.
+        await Task { await performLoad(ensuringPresenceOf: ensuredComment) }.value
+    }
+
+    @MainActor
+    private func performLoad(ensuringPresenceOf ensuredComment: (any CommentResolvable)?) async {
         do {
             var newComments = try await fetchComments()
 

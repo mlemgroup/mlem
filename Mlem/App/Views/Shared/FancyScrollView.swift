@@ -15,6 +15,7 @@ struct IsAtTopPreferenceKey: PreferenceKey {
 
 struct FancyScrollView<Content: View>: View {
     @Environment(\.dismiss) var dismiss
+    @Environment(\.isRootView) var isRootView
     
     @ViewBuilder var content: () -> Content
     @Binding var scrollToTopTrigger: Bool // TODO: investigate unifying this and isAtTop
@@ -51,7 +52,7 @@ struct FancyScrollView<Content: View>: View {
                 }
             }
             .environment(\.scrollProxy, proxy)
-            .onReselectTab {
+            .onReselectTab(canHandleInDetail: !isAtTop || !isRootView) {
                 if isAtTop {
                     if let reselectAction {
                         reselectAction()
