@@ -62,6 +62,8 @@ public class Post:
     public var title: String
     public var content: String?
     public var linkUrl: URL?
+    // nil means "unknown". Don't access this in Mlem; use `.type` instead
+    internal var linkIsMedia: Bool?
     public var embed: PostEmbed?
     public var poll: PostPoll?
     public var nsfw: Bool
@@ -166,6 +168,7 @@ public class Post:
         setIfChanged(\.title, properties.title)
         setIfChanged(\.content, properties.content)
         setIfChanged(\.linkUrl, properties.linkUrl)
+        setIfChanged(\.linkIsMedia, properties.linkIsMedia)
         setIfChanged(\.embed, properties.embed)
 
         // PieFed has a bug where sometimes doesn't it return the poll object.
@@ -239,6 +242,35 @@ public class Post:
     public func resolve(with api: ApiClient) async throws -> Self {
         let stub = PostStub(api: api, url: allResolvableUrls[0])
         return try await stub.getPost() as! Self
+    }
+
+    public var type: PostType {
+        if let poll {
+            return .poll(poll)
+        }
+        // post with URL: image, embedded, or link
+        if let linkUrl {
+            if let embeddedMediaUrl {
+                return .embedded(embeddedMediaUrl, originalLink: linkUrl)
+            }
+            
+            if linkIsMedia == true {
+                return .media(linkUrl)
+            }
+
+            // if image, return image link, otherwise return thumbnail
+            if linkUrl.isMedia {
+                return .media(linkUrl)
+            }
+            return .link(.init(content: linkUrl, thumbnail: thumbnailUrl, label: embed?.title ?? title))
+        }
+
+        // otherwise text, but post.body needs to be present, even if it's an empty string
+        if let postBody = content {
+            return .text(postBody)
+        }
+
+        return .titleOnly
     }
 }
 
