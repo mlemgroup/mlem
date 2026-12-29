@@ -26,11 +26,22 @@ struct PostNavigationLink<Label: View>: View {
             label()
                 .palette(isSelected ? palette.selectedPost : palette)
                 .environment(\.unselectedPostPalette, isSelected ? palette : nil)
+                .transaction(value: isSelected) { transaction in
+                    transaction.animation = transaction.isPostLinkTap ? nil : .default
+                }
                 .contentShape(.rect)
-                .onTapGesture { navigation.push(page) }
+                .onTapGesture {
+                    withTransaction(\.isPostLinkTap, true) {
+                        navigation.push(page)
+                    }
+                }
                 .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         } else {
             NavigationLink(page, label: label)
         }
     }
+}
+
+private extension Transaction {
+    @Entry var isPostLinkTap: Bool = false
 }

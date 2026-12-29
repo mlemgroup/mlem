@@ -17,6 +17,7 @@ struct NavigationLayerView: View {
 
     let hasSheetModifiers: Bool
     var selectedDetent: Binding<PresentationDetent>?
+    var onRootDisappear: (() -> Void)?
     
     var body: some View {
         Group {
@@ -26,9 +27,11 @@ struct NavigationLayerView: View {
                         .id(layer.root.updateCountHash)
                         .environment(\.isRootView, true)
                         .fixedNavigationBarSafeArea()
+                        .onDisappear { onRootDisappear?() }
                         .navigationDestination(for: NavigationFrame.self) {
                             NavigationFrameView(frame: $0)
                                 .environment(\.isRootView, false)
+                                .environment(layer)
                                 .fixedNavigationBarSafeArea()
                         }
                 }

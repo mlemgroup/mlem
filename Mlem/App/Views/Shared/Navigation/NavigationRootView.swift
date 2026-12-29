@@ -19,6 +19,7 @@ struct NavigationSplitRootView: View {
     
     @State var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var splitViewController: UISplitViewController?
+    @State private var isDetailPendingClear = false
 
     @State private var preferredColumn = NavigationSplitViewColumn.detail
     
@@ -83,12 +84,20 @@ struct NavigationSplitRootView: View {
                     .environment(\.sidebarPresentationMode, .stacked)
             },
             detail: {
-                NavigationLayerView(layer: postLayer, hasSheetModifiers: false)
+                NavigationLayerView(layer: postLayer, hasSheetModifiers: false, onRootDisappear: postRootDisappeared)
                     .animation(nil, value: hasSelectedPost)
             }
         )
         .onChange(of: postLayer.root.updateCountHash) {
             preferredColumn = hasSelectedPost ? .detail : .sidebar
+        }
+        .onChange(of: horizontalSizeClass) {
+            if horizontalSizeClass == .regular {
+                isDetailPendingClear = false
+                if postLayer.isDeselected {
+                    sidebarLayer.clearDetailLayer()
+                }
+            }
         }
         .onChange(of: sidebarLayer.path.count) {
             if horizontalSizeClass == .compact {
@@ -108,16 +117,32 @@ struct NavigationSplitRootView: View {
             }
         }
         .onChange(of: preferredColumn) {
-            if preferredColumn == .sidebar, horizontalSizeClass == .compact {
-                withAnimation {
-                    sidebarLayer.clearDetailLayer()
-                }
+            if preferredColumn == .detail {
+                isDetailPendingClear = false
+            } else if horizontalSizeClass == .compact {
+                isDetailPendingClear = hasSelectedPost
+            } else if horizontalSizeClass == .regular, hasSelectedPost {
+                preferredColumn = .detail
             }
         }
     }
 
+    private func postRootDisappeared() {
+        guard isDetailPendingClear else { return }
+        Task { @MainActor in
+            guard isDetailPendingClear,
+                  postLayer.path.isEmpty,
+                  splitViewController?.isCollapsed == true,
+                  splitViewController?.view.window != nil else { return }
+            isDetailPendingClear = false
+            postLayer.isDeselected = true
+        }
+    }
+
     var hasSelectedPost: Bool {
-        if case .noPostSelected = postLayer.root.page { false } else { true }
+        if postLayer.isDeselected { return false }
+        if case .noPostSelected = postLayer.root.page { return false }
+        return true
     }
 
     private static func showSidebarIfHidden(in splitViewController: UISplitViewController) {

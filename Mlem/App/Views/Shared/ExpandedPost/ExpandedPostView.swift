@@ -36,7 +36,8 @@ struct ExpandedPostView<Content: View>: View {
     let content: Content
     @State var isLoading: Bool = false
     
-    @Binding var tracker: CommentTreeTracker
+    @State private var ownedTracker: CommentTreeTracker
+    private let externalTracker: Binding<CommentTreeTracker>?
     @State var scrollTargetedComment: Comment?
 
     @State var scrolledToScrollTargetedComment: Bool = false
@@ -56,10 +57,15 @@ struct ExpandedPostView<Content: View>: View {
         self.post = post
         self.highlightedComment = highlightedComment
         self.content = content()
-        self._tracker = tracker ?? .constant(.init(root: .post(post)))
+        self.externalTracker = tracker
+        self._ownedTracker = .init(wrappedValue: .init(root: .post(post)))
         self._scrollTargetedComment = .init(wrappedValue: scrollTargetedComment)
     }
     
+    var tracker: CommentTreeTracker {
+        externalTracker?.wrappedValue ?? ownedTracker
+    }
+
     var body: some View {
         // Using a `ZStack` here rather than `if`/`else` because there needs to
         // be a delay between the `content()` appearing and calling `scrollTo`
