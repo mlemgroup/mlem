@@ -155,6 +155,7 @@ struct CommentEditorView: View {
                                             .fontWeight(.bold)
                                     }
                                 }
+                                .buttonStyle(.plain)
                             }
                         }
                         ToolbarItem(placement: .topBarTrailing) {

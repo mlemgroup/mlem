@@ -21,7 +21,6 @@ struct PostEditorTargetView: View {
                     communityPicker
                         .frame(maxWidth: .infinity, alignment: .leading)
                     accountPicker
-                        .background(.themedSecondaryGroupedBackground, in: .rect(cornerRadius: Constants.main.standardSpacing))
                 } else {
                     communityPicker
                 }
@@ -73,14 +72,12 @@ struct PostEditorTargetView: View {
                             .environment(\._lineHeightMultiple, 0.8)
                             .offset(y: 1)
                     }
+                    .foregroundStyle(.themedAccent)
                 }
                 if !singleAccount || isMoreThanOneTarget {
                     Spacer()
                 }
             }
-            .padding(.vertical, 6)
-            .padding(.horizontal, 8)
-            .background(.themedSecondaryGroupedBackground, in: .rect(cornerRadius: Constants.main.standardSpacing))
         }
     }
     
@@ -90,8 +87,6 @@ struct PostEditorTargetView: View {
             AccountPickerMenu(account: $target.account) {
                 FullyQualifiedLabelView(target.account, labelStyle: .large)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 6)
-                    .padding(.horizontal, 8)
             }
             .onChange(of: target.account) {
                 Task {

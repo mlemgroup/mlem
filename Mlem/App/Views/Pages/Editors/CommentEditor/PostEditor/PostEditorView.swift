@@ -40,6 +40,7 @@ struct PostEditorView: View {
     @Environment(NavigationLayer.self) var navigation
     @Environment(ToastModel.self) var toastModel
     @Environment(\.dismiss) var dismiss
+    @Environment(\.toolbarVerticalEdge_) var toolbarVerticalEdge
     
     @State var titleUiTextView: UITextView
     @State var contentUiTextView: UITextView

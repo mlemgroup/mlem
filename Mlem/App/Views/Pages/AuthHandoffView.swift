@@ -158,6 +158,7 @@ struct AuthHandoffView: View {
             .padding(16)
             .background(.themedPrimary.opacity(0.1), in: .capsule)
         }
+        .buttonStyle(.plain)
     }
 
     func signIn() async {
