@@ -33,7 +33,7 @@ struct AccountSwitcherGesture: ViewModifier {
                             tabReselectTracker.blockTabSwitch = true
                             navigationModel.openSheet(.quickSwitcher)
                             
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                                 tabReselectTracker.blockTabSwitch = false
                             }
                         }
