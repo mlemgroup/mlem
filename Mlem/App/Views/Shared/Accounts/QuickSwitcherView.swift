@@ -11,6 +11,7 @@ import SwiftUI
 struct QuickSwitcherView: View {
     @Environment(\.scenePhase) var scenePhase
     @Environment(NavigationLayer.self) var navigation
+    @Environment(TabReselectTracker.self) var tabReselectTracker
     
     var body: some View {
         Form {
@@ -23,5 +24,8 @@ struct QuickSwitcherView: View {
             }
         }
         .presentationBackground(.themedGroupedBackground)
+        .onDisappear {
+            tabReselectTracker.blockTabSwitch = false
+        }
     }
 }
