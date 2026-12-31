@@ -56,14 +56,12 @@ struct FeedsView: View {
             )
             .toolbar {
                 // SwiftUI complains if both this and the menu are in the same toolbar
-                if let postFeedLoader {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        FeedSortPicker(feedLoader: postFeedLoader, showTopTimescaleInIcon: true)
-                    }
-                    .axisBehavior_(.verticalPreferred)
+                ToolbarItem(placement: .topBarTrailing) {
+                    FeedSortPicker(feedLoader: postFeedLoader, showTopTimescaleInIcon: true)
                 }
+                .axisBehavior_(.verticalPreferred)
             }
-            .conditionalNavigationTitle((postFeedLoader?.feedType.label ?? nil).map(String.init(localized:)) ?? "")
+            .conditionalNavigationTitle((postFeedLoader?.feedType ?? initialListingType).map { String(localized: $0.label) } ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: showRead) {
                 scrollToTopTrigger.toggle()
@@ -149,6 +147,7 @@ struct FeedsView: View {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(.themedGroupedBackground)
+                    .toolbar { FeedToolbarOptions() }
             }
         }
     }
