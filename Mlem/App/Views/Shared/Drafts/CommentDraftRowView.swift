@@ -13,6 +13,7 @@ struct CommentDraftRowView: View {
     
     @Environment(DraftsTracker.self) var draftsTracker
     @Environment(AppState.self) var appState
+    @Environment(NavigationLayer.self) var navigation
     
     @State var draft: CommentDraft
     let inline: Bool
@@ -35,7 +36,7 @@ struct CommentDraftRowView: View {
     @ViewBuilder
     var draftDetails: some View {
         VStack(alignment: .leading, spacing: Constants.main.compactSpacing) {
-            if !inline, let author = draft.author {
+            if let author = draft.author {
                 FullyQualifiedLabelView(author, labelStyle: .small)
                     .id(author.actorId) // otherwise the icon doesn't update
             }
@@ -55,7 +56,9 @@ struct CommentDraftRowView: View {
                     .foregroundStyle(.themedSecondary)
                     .font(.footnote)
                 ExpectedView(post.community) { community in
-                    FooterLinkView(title: post.title, subtitle: community.fullName)
+                    NavigationLink(.post(post)) {
+                        FooterLinkView(title: post.title, subtitle: community.fullName)
+                    }
                 }
             case let .comment(comment):
                 Text("Replying to comment:")
@@ -63,7 +66,9 @@ struct CommentDraftRowView: View {
                     .foregroundStyle(.themedSecondary)
                     .font(.footnote)
                 ExpectedView(comment.community) { community in
-                    FooterLinkView(title: comment.content.string, subtitle: community.fullName)
+                    NavigationLink(.comment(comment)) {
+                        FooterLinkView(title: comment.content.string, subtitle: community.fullName)
+                    }
                 }
             }
         }

@@ -80,6 +80,11 @@ enum NavigationPage {
     case subscriptionList
     case noPostSelected
     case createComment(_ context: CommentEditorView.Context, commentTreeTracker: CommentTreeTracker? = nil)
+    case createCommentFromDraft(
+        _ context: CommentEditorView.Context,
+        draftAuthor: UserAccount,
+        draft: CommentDraft,
+        commentTreeTracker: CommentTreeTracker? = nil)
     case editComment(_ comment: Comment, context: CommentEditorView.Context?)
     case editCommunity(_ community: Community)
     case editNote(_ person: Person)

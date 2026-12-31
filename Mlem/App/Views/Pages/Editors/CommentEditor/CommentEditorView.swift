@@ -63,6 +63,28 @@ struct CommentEditorView: View {
     @State var draftSaved: Date?
     @State var task: Task<Void, Never>?
     
+    /// Creates a CommentEditorView with a specified draft
+    init(
+        draftAuthor: UserAccount,
+        draft: CommentDraft,
+        context: Context,
+        commentTreeTracker: CommentTreeTracker? = nil
+    ) {
+        // author is required for this initializer to enforce only using this initializer with a resolved draft
+        self._originalContext = .init(wrappedValue: context)
+        self._resolvedContext = .init(wrappedValue: context)
+        self.commentTreeTracker = commentTreeTracker
+        self._account = .init(wrappedValue: draftAuthor)
+        self._slurRegex = .init(wrappedValue: draftAuthor.api.myInstance?.slurRegex())
+        self._draft = .init(wrappedValue: draft)
+        self._language = .init(wrappedValue: draft.language)
+        self._draftSaved = .init(wrappedValue: draft.touched)
+        self._textIsEmpty = .init(wrappedValue: draft.text.isEmpty)
+        textView.text = draft.text
+    }
+    
+    /// Creates a generics CommentEditorView. If drafts are available for the context, the most recently touched
+    /// draft will be automatically selected
     init?(
         commentToEdit: Comment? = nil,
         context: Context? = nil,

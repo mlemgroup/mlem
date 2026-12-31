@@ -27,6 +27,10 @@ class DraftsTracker {
         commentsIndex.retrieveAll()
     }
     
+    public func getCommentDraft(draftId: UUID) -> CommentDraft? {
+        commentsIndex.retrieveById(draftId)
+    }
+    
     public func getCommentDrafts(target: ActorIdentifier) -> [CommentDraft] {
         commentsIndex.retrieveByTarget(target) ?? .init()
     }
