@@ -45,8 +45,9 @@ class SingleSourceMixedFetcher: Fetcher<PersonContent> {
     }
     
     override func reset() async {
-        postStream.reset()
-        commentStream.reset()
+        // Create new streams rather than calling `reset`, so that `tempPostStream` retains the old content
+        postStream = .init(prefetchingConfiguration: postStream.prefetchingConfiguration)
+        commentStream = .init(prefetchingConfiguration: commentStream.prefetchingConfiguration)
         
         await super.reset()
     }
