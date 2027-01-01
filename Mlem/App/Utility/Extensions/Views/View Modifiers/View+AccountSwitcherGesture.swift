@@ -30,12 +30,9 @@ struct AccountSwitcherGesture: ViewModifier {
                            value.translation.height < -100,
                            !switcherOpened {
                             switcherOpened = true
+                            // This is set to `false` again on disappear of the quick switcher
                             tabReselectTracker.blockTabSwitch = true
                             navigationModel.openSheet(.quickSwitcher)
-                            
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                tabReselectTracker.blockTabSwitch = false
-                            }
                         }
                     },
                 isEnabled: isEnabled
