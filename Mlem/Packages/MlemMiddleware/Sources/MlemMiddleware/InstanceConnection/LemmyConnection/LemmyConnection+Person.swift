@@ -312,7 +312,8 @@ internal extension LemmyConnection {
             LemmyDeleteAccountRequest(
                 endpoint: endpoint,
                 password: password,
-                deleteContent: deleteContent
+                deleteContent: deleteContent,
+                totp2faToken: nil
             )
         }
         guard response.success else {
@@ -362,6 +363,7 @@ internal extension LemmyConnection {
                 defaultItemsPerPage: nil,
                 defaultCommentSortType: nil,
                 showMedia: nil,
+                lowBandwidthMode: nil,
                 blockingKeywords: nil,
                 animatedImagesEnabled: nil,
                 privateMessagesEnabled: nil,
@@ -470,6 +472,7 @@ internal extension LemmyConnection {
                 defaultItemsPerPage: nil,
                 defaultCommentSortType: nil,
                 showMedia: nil,
+                lowBandwidthMode: nil,
                 blockingKeywords: nil,
                 animatedImagesEnabled: nil,
                 privateMessagesEnabled: nil,

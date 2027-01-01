@@ -122,6 +122,7 @@ internal extension LemmyConnection {
                 newPassword: newPassword,
                 newPasswordVerify: confirmNewPassword,
                 oldPassword: oldPassword,
+                totp2faToken: nil,
                 stayLoggedIn: true
             )
         }
