@@ -54,7 +54,7 @@ public extension LemmyConnection {
             let request = LemmyV3DeleteImageRequest(deleteToken: token.token, alias: token.alias)
             try await self.performWithoutEndpoint(request)
         } else if let token = token.wrappedValue as? LemmyV4ImageDeleteToken {
-            let request = LemmyV4DeleteImageRequest(filename: token.filename)
+            let request = LemmyDeleteImageRequest(filename: token.filename)
             try await self.performWithoutEndpoint(request)
         } else {
             throw ApiClientError.invalidInput
