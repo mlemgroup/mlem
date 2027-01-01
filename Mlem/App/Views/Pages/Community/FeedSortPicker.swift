@@ -15,6 +15,7 @@ struct FeedSortPicker: View {
     @Environment(AppState.self) var appState
     @Environment(NavigationLayer.self) var navigation
     @Environment(\.toolbarVerticalEdge_) var toolbarVerticalEdge
+    @Setting(\.post_defaultSort) var defaultSort
     
     let showTopTimescaleInIcon: Bool
     @Binding var value: Value
@@ -124,7 +125,7 @@ struct FeedSortPicker: View {
     @ViewBuilder
     var labelView: some View {
         VStack {
-            if showTopTimescaleInIcon, let sort = value.sortType, sort.isTop {
+            if showTopTimescaleInIcon, let sort = displayedSortType, sort.isTop {
                 Group {
                     if toolbarVerticalEdge == nil {
                         horizontalTopLabelView(sort)
@@ -133,11 +134,15 @@ struct FeedSortPicker: View {
                     }
                 }
                 .accessibilityLabel(sort.label(timeRangeFormat: .topAndTimescale))
-            } else if let sortType = value.sortType {
+            } else if let sortType = displayedSortType {
                 Label(sortType.label(timeRangeFormat: topSortTypes.count == 1 ? .topOnly : .topAndTimescale), icon: sortType.icon)
             }
         }
         .animation(.easeOut(duration: 0.4), value: value == .unknown)
+    }
+
+    private var displayedSortType: PostSortType? {
+        value.sortType ?? .init(defaultSort)
     }
 
     @ViewBuilder
