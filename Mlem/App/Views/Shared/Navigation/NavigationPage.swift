@@ -80,6 +80,11 @@ enum NavigationPage {
     case subscriptionList
     case noPostSelected
     case createComment(_ context: CommentEditorView.Context, commentTreeTracker: CommentTreeTracker? = nil)
+    case createCommentFromDraft(
+        _ context: CommentEditorView.Context,
+        draftAuthor: UserAccount,
+        draft: CommentDraft,
+        commentTreeTracker: CommentTreeTracker? = nil)
     case editComment(_ comment: Comment, context: CommentEditorView.Context?)
     case editCommunity(_ community: Community)
     case editNote(_ person: Person)
@@ -111,6 +116,7 @@ enum NavigationPage {
     case unsupportedVersion(_ account: any Account)
     case postDetails(_ post: Post)
     case authHandoff(session: String, personHandle: PersonHandle, defaultAccount: UserAccount, serviceName: String)
+    case drafts
     case dummy
 
     // If `configuration` is specified, show a "customise" button in the sheet for editing that configuration.

@@ -84,6 +84,13 @@ class DraftsIndex<Draft: DraftProviding> {
     
     // MARK: Retrieve
     
+    var count: Int { idIndex.count }
+    
+    // TODO: this can have a backing array to be faster
+    func retrieveAll() -> [Draft] {
+        idIndex.values.sorted { $0.touched > $1.touched }
+    }
+    
     func retrieveById(_ draftId: UUID) -> Draft? {
         idIndex[draftId]
     }

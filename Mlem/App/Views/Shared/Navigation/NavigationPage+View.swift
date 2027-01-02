@@ -118,6 +118,8 @@ extension NavigationPage {
             } else {
                 Text(verbatim: "Error: No active UserAccount")
             }
+        case let .createCommentFromDraft(context, draftAuthor: draftAuthor, draft: draft, commentTreeTracker: commentTreeTracker):
+            CommentEditorView(draftAuthor: draftAuthor, draft: draft, context: context, commentTreeTracker: commentTreeTracker)
         case let .editComment(comment, context: context):
             if let view = CommentEditorView(commentToEdit: comment, context: context) {
                 view
@@ -260,6 +262,8 @@ extension NavigationPage {
                 defaultAccount: defaultAccount,
                 serviceName: serviceName
             )
+        case .drafts:
+            DraftsView()
         case .dummy:
             {
                 assertionFailure()
